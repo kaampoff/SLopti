@@ -18,6 +18,14 @@ public class AppSettings
     public List<CameraEntry> CustomCameras { get; set; } = new();
     public string CrosshairColor { get; set; } = "#FFFFFFFF";
     public string RustPath { get; set; } = "";
+    public bool RamAutoClean { get; set; }
+    public List<CustomBindEntry> CustomBinds { get; set; } = new();
+}
+
+public class CustomBindEntry
+{
+    public string Key { get; set; } = "";
+    public string Command { get; set; } = "";
 }
 
 public class CrosshairPreset
@@ -60,7 +68,7 @@ public static class SettingsStore
         }
         catch
         {
-            // повреждённый файл настроек — начинаем с чистой конфигурации
+            // повреждённый файл настроек - начинаем с чистой конфигурации
         }
         return new AppSettings();
     }

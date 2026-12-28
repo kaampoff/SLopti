@@ -1,0 +1,26 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- SLopti · Deep Graphite -->
+    <SolidColorBrush x:Key="Brush.Bg" Color="#101012"/>
+    <SolidColorBrush x:Key="Brush.Sidebar" Color="#121214"/>
+    <SolidColorBrush x:Key="Brush.Surface" Color="#17171A"/>
+    <SolidColorBrush x:Key="Brush.Surface2" Color="#1C1C20"/>
+    <SolidColorBrush x:Key="Brush.Hover" Color="#212126"/>
+    <SolidColorBrush x:Key="Brush.Input" Color="#131315"/>
+    <SolidColorBrush x:Key="Brush.Border" Color="#2A2A2F"/>
+    <SolidColorBrush x:Key="Brush.BorderStrong" Color="#3A3A41"/>
+    <SolidColorBrush x:Key="Brush.Accent" Color="#E4E4E7"/>
+    <SolidColorBrush x:Key="Brush.AccentHover" Color="#FAFAFA"/>
+    <SolidColorBrush x:Key="Brush.AccentSoft" Color="#26E4E4E7"/>
+    <SolidColorBrush x:Key="Brush.AccentText" Color="#101012"/>
+    <SolidColorBrush x:Key="Brush.Text" Color="#FAFAFA"/>
+    <SolidColorBrush x:Key="Brush.Muted" Color="#A1A1AA"/>
+    <SolidColorBrush x:Key="Brush.Dim" Color="#6E6E78"/>
+    <SolidColorBrush x:Key="Brush.Success" Color="#34D399"/>
+    <SolidColorBrush x:Key="Brush.SuccessSoft" Color="#1F34D399"/>
+    <SolidColorBrush x:Key="Brush.Warn" Color="#F59E0B"/>
+    <SolidColorBrush x:Key="Brush.WarnSoft" Color="#1FF59E0B"/>
+    <SolidColorBrush x:Key="Brush.Danger" Color="#EF4444"/>
+    <SolidColorBrush x:Key="Brush.DangerSoft" Color="#1FEF4444"/>
+    <SolidColorBrush x:Key="Brush.ScrollThumb" Color="#3A3A41"/>
+</ResourceDictionary>

@@ -59,7 +59,7 @@ public static class DisplayService
         return new Mode { Width = 0, Height = 0, Hz = 0 };
     }
 
-    /// <summary>Подбор подходящего режима: точное совпадение W/H (hz = 0 — максимальное).</summary>
+    /// <summary>Подбор подходящего режима: точное совпадение W/H (hz = 0 - максимальное).</summary>
     public static Mode FindMode(int width, int height, int hz)
     {
         var modes = GetModes();
@@ -81,7 +81,7 @@ public static class DisplayService
             };
             if (!NativeMethods.EnumDisplaySettingsA(null, mode.Index, ref dm))
             {
-                // индекс невалиден — берём через текущий режим и меняем поля
+                // индекс невалиден - берём через текущий режим и меняем поля
                 if (!NativeMethods.EnumDisplaySettingsA(null, NativeMethods.ENUM_CURRENT_SETTINGS, ref dm))
                     return (false, "Не удалось прочитать текущий режим экрана.", null);
                 dm.dmPelsWidth = mode.Width;

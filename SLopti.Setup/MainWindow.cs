@@ -444,7 +444,7 @@ public class MainWindow : Window
         sc.TargetPath = exePath;
         sc.WorkingDirectory = dir;
         sc.IconLocation = exePath + ",0";
-        sc.Description = "SLopti — оптимизатор Rust";
+        sc.Description = "SLopti - оптимизатор Rust";
         sc.Save();
     }
 

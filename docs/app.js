@@ -1,4 +1,4 @@
-/* SLopti — промо-сайт: появление блоков при скролле и интерактивный мокап интерфейса.
+/* SLopti - промо-сайт: появление блоков при скролле и интерактивный мокап интерфейса.
    Чистый Vanilla JS, без библиотек. */
 (() => {
     'use strict';
@@ -72,8 +72,14 @@
         PureOLED: { name: 'Pure OLED', accent: '#F4F4F5' },
         CarbonEmerald: { name: 'Carbon Emerald', accent: '#10B981' },
         MidnightCobalt: { name: 'Midnight Cobalt', accent: '#3B82F6' },
-        StealthAmber: { name: 'Stealth Amber', accent: '#D97706' },
-        MonochromeSlate: { name: 'Monochrome Slate', accent: '#94A3B8' }
+        StealthAmber: { name: 'Stealth Amber', accent: '#F59E0B' },
+        MonochromeSlate: { name: 'Monochrome Slate', accent: '#94A3B8' },
+        CrimsonTactical: { name: 'Crimson Tactical', accent: '#EF4444' },
+        ArcticCyan: { name: 'Arctic Cyan', accent: '#06B6D4' },
+        RoyalViolet: { name: 'Royal Violet', accent: '#8B5CF6' },
+        SulfurLime: { name: 'Sulfur Lime', accent: '#84CC16' },
+        CopperSand: { name: 'Copper Sand', accent: '#EA580C' },
+        DeepGraphite: { name: 'Deep Graphite', accent: '#E4E4E7' }
     };
 
     function setStatus(text) {
@@ -116,13 +122,13 @@
         ['OILRIG1L4', 'Верхний уровень', 'Малая нефтевышка'],
         ['OILRIG1DOCK', 'Док / причал', 'Малая нефтевышка'],
         ['OILRIG1HELI', 'Вертолётная площадка', 'Малая нефтевышка'],
-        ['DOME1', 'Купол — внутренняя камера', 'Космодром'],
-        ['DOMETOP', 'Купол — верхняя точка', 'Космодром'],
-        ['DOMEENTRANCE', 'Купол — вход', 'Космодром'],
-        ['COMPOUNDSTREET', 'Компаунд — улица', 'Космодром'],
-        ['COMPOUNDMUSIC', 'Компаунд — музыкальная сцена', 'Космодром'],
-        ['COMPOUNDCRUDE', 'Компаунд — нефтепереработка', 'Космодром'],
-        ['COMPOUNDCHILL', 'Компаунд — chill-зона', 'Космодром'],
+        ['DOME1', 'Купол - внутренняя камера', 'Космодром'],
+        ['DOMETOP', 'Купол - верхняя точка', 'Космодром'],
+        ['DOMEENTRANCE', 'Купол - вход', 'Космодром'],
+        ['COMPOUNDSTREET', 'Компаунд - улица', 'Космодром'],
+        ['COMPOUNDMUSIC', 'Компаунд - музыкальная сцена', 'Космодром'],
+        ['COMPOUNDCRUDE', 'Компаунд - нефтепереработка', 'Космодром'],
+        ['COMPOUNDCHILL', 'Компаунд - chill-зона', 'Космодром'],
         ['AIRFIELDHELIPAD', 'Вертолётная площадка', 'Аэропорт'],
         ['CASINO', 'Казино', 'Город бандитов'],
         ['TOWNWEAPONS', 'Оружейный магазин', 'Город бандитов'],
@@ -154,13 +160,13 @@
 
     function cctvListHtml() {
         const list = cctvFiltered();
-        if (!list.length) return '<div class="mk-empty">Ничего не найдено — измените запрос.</div>';
+        if (!list.length) return '<div class="mk-empty">Ничего не найдено - измените запрос.</div>';
         const shown = list.slice(0, 14);
         let html = shown.map(([code, name, loc]) =>
-            `<div class="mk-list-row"><span class="mk-list-main"><span><b class="mk-mono" style="color:var(--m-accent)">${escapeHtml(code)}</b> — ${escapeHtml(name)}</span>` +
+            `<div class="mk-list-row"><span class="mk-list-main"><span><b class="mk-mono" style="color:var(--m-accent)">${escapeHtml(code)}</b> - ${escapeHtml(name)}</span>` +
             `<span class="mk-list-loc">${escapeHtml(loc)}</span></span>` +
             `<button type="button" class="mk-copy" data-copy="${escapeHtml(code)}">Копировать</button></div>`).join('');
-        if (list.length > shown.length) html += `<div class="mk-empty">… ещё ${list.length - shown.length} кодов — уточните поиск</div>`;
+        if (list.length > shown.length) html += `<div class="mk-empty">… ещё ${list.length - shown.length} кодов - уточните поиск</div>`;
         return html;
     }
 
@@ -268,26 +274,42 @@
         <div class="mk-card">
             ${diagRow('ok', 'НОРМА', 'Процессор', 'AMD Ryzen 5 5600 6-Core Processor\n6 физических ядер / 12 логических потоков · макс. 3500 МГц')}
             ${diagRow('warn', 'ВНИМАНИЕ', 'Видеокарта', 'NVIDIA GeForce RTX 3060 (12 ГБ VRAM, дискретная)\nIntel UHD Graphics 730 (встроенная) ← активна\nМонитор подключён к встроенной графике! Подключите кабель к дискретной видеокарте.')}
-            ${diagRow('warn', 'ВНИМАНИЕ', 'Оперативная память', '16 ГБ · 2/4 слотов · реальная частота 2133 МГц\n2133 МГц — вероятно, выключен профиль XMP / EXPO в BIOS.')}
-            ${diagRow('ok', 'НОРМА', 'Накопители', 'C: — SSD\nD: — SSD\nWindows: SSD · Файл подкачки: SSD · Rust: SSD')}
+            ${diagRow('warn', 'ВНИМАНИЕ', 'Оперативная память', '16 ГБ · 2/4 слотов · реальная частота 2133 МГц\n2133 МГц - вероятно, выключен профиль XMP / EXPO в BIOS.')}
+            ${diagRow('ok', 'НОРМА', 'Накопители', 'C: - SSD\nD: - SSD\nWindows: SSD · Файл подкачки: SSD · Rust: SSD')}
             ${diagRow('warn', 'ВНИМАНИЕ', 'Схема питания', 'Активна: «Баланс»\nВключите «Максимальную производительность» на вкладке «Система и Сеть».')}
-            ${diagRow('warn', 'ВНИМАНИЕ', 'HAGS', 'Выключено — включите на вкладке «Система и Сеть» (требуется перезагрузка).')}
-            ${diagRow('warn', 'ВНИМАНИЕ', 'Запуск Rust', 'Найдены проблемы в параметрах запуска: «-force-feature-level-11-0 -gc.buffer 512»\n— устаревший флаг -force-feature-level-*\n— -gc.buffer 512 — не рекомендуется (используйте 1024 / 2048 / 4096)')}
+            ${diagRow('warn', 'ВНИМАНИЕ', 'HAGS', 'Выключено - включите на вкладке «Система и Сеть» (требуется перезагрузка).')}
+            ${diagRow('warn', 'ВНИМАНИЕ', 'Запуск Rust', 'Найдены проблемы в параметрах запуска: «-force-feature-level-11-0 -gc.buffer 512»\n- устаревший флаг -force-feature-level-*\n- -gc.buffer 512 - не рекомендуется (используйте 1024 / 2048 / 4096)')}
             ${diagRow('ok', 'НОРМА', 'Папка Rust', 'C:\\SteamLibrary\\steamapps\\common\\Rust')}
         </div>
         <div class="mk-card" style="margin-bottom:0;">
             <div class="mk-card-title">Итог</div>
-            <div class="mk-row-detail">Проверено пунктов: 8. Норма — 3, внимание — 5, критично — 0. Рекомендуется выполнить «Автоисправить под моё железо».</div>
+            <div class="mk-row-detail">Проверено пунктов: 8. Норма - 3, внимание - 5, критично - 0. Рекомендуется выполнить «Автоисправить под моё железо».</div>
         </div>`;
     }
 
     function panelConfig() {
+        const tabs = ['Пресеты', 'Потоки и память', 'Графика и LOD', 'Освещение и эффекты', 'Звук, сеть и камера', 'Весь client.cfg'];
+        const tabChips = tabs.map((t, i) => `<span class="mk-chip${i === 1 ? ' is-active' : ''}">${t}</span>`).join('');
+        const param = (key, title, pct, value, desc) => `
+            <div class="mk-param-row">
+                <div class="mk-param-head"><span class="mk-mono mk-param-key">${key}</span><span class="mk-param-title">${title}</span></div>
+                <div class="mk-slider" style="grid-template-columns:1fr 38px;"><div class="bar"><i style="width:${pct}%"></i><b style="left:${pct}%"></b></div><span class="val">${value}</span></div>
+                <div class="mk-param-desc">${desc}</div>
+            </div>`;
         return `
         <div class="mk-h1">Конфигуратор Rust</div>
-        <div class="mk-sub">Безопасная настройка client.cfg и keys.cfg: автопоиск папки Rust, автобэкап и откат, личные бинды сохраняются.</div>
+        <div class="mk-sub">50+ параметров client.cfg на подвкладках, 3 пресета и raw-редактор всего файла. У каждого параметра - описание влияния на FPS и картинку.</div>
         <div class="mk-card">
             <div class="mk-kv"><span>Папка Rust</span><span>C:\\SteamLibrary\\steamapps\\common\\Rust</span></div>
             <div class="mk-kv"><span>client.cfg</span><span>найден · резервная копия перед каждой записью</span></div>
+        </div>
+        <div class="mk-chips" style="margin-bottom:10px;">${tabChips}</div>
+        <div class="mk-card">
+            <div class="mk-card-title">Потоки и память · 8 параметров</div>
+            ${param('gc.buffer', 'Буфер сборщика мусора', 50, '2048', 'Больший буфер реже запускает сборку мусора - меньше микрофризов. 1024 для 8 ГБ ОЗУ, 2048 для 16 ГБ, 4096 для 32 ГБ.')}
+            ${param('graphics.fov', 'Угол обзора (FOV)', 100, '90', '90 - максимальный обзор для PvP. Меньше 90 - картинка крупнее, но периферия хуже видна.')}
+            ${param('graphics.vm_fov_scale', 'Масштаб рук и оружия', 35, '0.6', 'Меньше 1 - оружие компактнее и не закрывает пол-экрана. 0.5-0.7 - популярный PvP-вариант.')}
+            ${param('client.headlerp', 'Возврат головы после Alt-осмотра', 25, '3', 'Чем меньше значение, тем быстрее камера возвращается за спину. 2-4 - для PvP.')}
         </div>
         <div class="mk-grid-3">
             <div class="mk-preset">
@@ -322,12 +344,89 @@ mesh.quality "100"</pre>
             </div>
         </div>
         <div class="mk-card" style="margin-top:12px;margin-bottom:0;">
-            <div class="mk-card-title">Тонкая настройка и PvP-бинды</div>
-            <div class="mk-kv"><span class="mk-mono">gc.interval</span><span>120</span></div>
-            <div class="mk-kv"><span class="mk-mono">global.maxthreads</span><span>12</span></div>
-            <div class="mk-kv"><span class="mk-mono">physics.steps</span><span>60</span></div>
-            <div class="mk-kv"><span class="mk-mono">keys.cfg</span><span>bind "f1" "inventory.toggle; inventory.togglecrafting"</span></div>
+            <div class="mk-card-title">Весь client.cfg - raw-редактор</div>
+            <div class="mk-sub" style="margin-bottom:6px;">Поиск по ключу и редактирование любого значения прямо в окне. Остальные строки файла не изменяются.</div>
+            <div class="mk-list">
+                <div class="mk-list-row"><span class="mk-mono">graphics.quality</span><span class="mk-mono" style="color:var(--m-accent)">2</span></div>
+                <div class="mk-list-row"><span class="mk-mono">graphics.vm_fov_scale</span><span class="mk-mono" style="color:var(--m-accent)">0.6</span></div>
+                <div class="mk-list-row"><span class="mk-mono">player.recoilcomp</span><span class="mk-mono" style="color:var(--m-accent)">True</span></div>
+            </div>
         </div>`;
+    }
+
+    function panelBinds() {
+        const rows = [
+            ['Комбат-зум (FOV 90 -> 70)', 'mouse4 / mouse5', 'graphics.fov 70 · graphics.fov 90', true],
+            ['Приближение и отдаление рук', 'f6 / f7', 'graphics.vm_fov_scale 0.5 · 1', true],
+            ['Автобег + автоспринт', '=', '+forward;+sprint', true],
+            ['Автоатака и автофарм', 'f4', 'attack;duck', true],
+            ['Умный автохил (слот 4)', 'f3', 'slot4;+attack', true],
+            ['Супер-прыжок / подсадка', 'v', '+jump;+duck', true],
+            ['Быстрый лут (Hover Loot)', 'h', '+hoverloot', true],
+            ['Мгновенный суицид', 'end', 'kill', false]
+        ].map(([title, key, cmd, on]) => `
+            <div class="mk-bind-row">
+                <span class="mk-toggle${on ? '' : ' off'}"></span>
+                <span class="mk-bind-title">${title}</span>
+                <span class="mk-bind-key mk-mono">${key}</span>
+                <span class="mk-bind-cmd mk-mono">${cmd}</span>
+            </div>`).join('');
+
+        return `
+        <div class="mk-h1">PvP-бинды и фишки (keys.cfg)</div>
+        <div class="mk-sub">Клик по полю клавиши - и нажимаете нужную кнопку на клавиатуре или мыши. Старые бинды игрока на другие клавиши сохраняются, перед записью создаётся бэкап.</div>
+        <div class="mk-toolbar">
+            <span class="mk-btn mk-btn-primary">Записать выбранные бинды в keys.cfg</span>
+            <span class="mk-btn">Перечитать keys.cfg</span>
+            <span class="mk-btn">Откатить keys.cfg</span>
+        </div>
+        <div class="mk-card">
+            ${rows}
+        </div>
+        <div class="mk-card" style="margin-bottom:0;">
+            <div class="mk-card-title">Свой бинд</div>
+            <div class="mk-toolbar" style="margin-bottom:6px;">
+                <span class="mk-chip">f8</span>
+                <input class="mk-input" style="flex:1;min-width:160px;" value="slot6;+use" readonly aria-label="Команда своего бинда">
+                <span class="mk-btn mk-btn-primary">Добавить</span>
+            </div>
+            <div class="mk-note">Свои бинды сохраняются между запусками и записываются вместе с остальными. Макросы отдачи и автоматизация стрельбы не используются - только штатные консольные команды Rust.</div>
+        </div>`;
+    }
+
+    function panelTweaks() {
+        const row = (riskClass, riskText, title, what, attention, applied) => `
+            <div class="mk-card" style="margin-bottom:10px;">
+                <div class="mk-tweak-head"><span class="mk-row-title">${title}</span><span class="mk-badge-status ${riskClass}">${riskText}</span></div>
+                <div class="mk-row-detail">${what}</div>
+                <div class="mk-row-detail" style="opacity:.78">${attention}</div>
+                <div class="mk-tweak-foot"><span class="mk-badge-status ${applied ? 'mk-st-ok' : 'mk-st-info'}">${applied ? 'ПРИМЕНЕНО' : 'НЕ ПРИМЕНЕНО'}</span><span class="mk-btn ${applied ? '' : 'mk-btn-primary'}">Применить</span></div>
+            </div>`;
+
+        return `
+        <div class="mk-h1">Система и Сеть</div>
+        <div class="mk-sub">34 твика с уровнями риска: Безопасно, Умеренно, Опасно. У каждого - что делает и какой побочный эффект. Перед опасным твиком появляется окно подтверждения и создаётся .reg-бэкап.</div>
+        <div class="mk-chips" style="margin-bottom:8px;">
+            <span class="mk-chip is-active">Все (34)</span>
+            <span class="mk-chip">Только безопасные (15)</span>
+            <span class="mk-chip">Умеренные (17)</span>
+            <span class="mk-chip">Опасные (2)</span>
+        </div>
+        <div class="mk-toolbar">
+            <span class="mk-btn mk-btn-primary">Применить только безопасные твики (Рекомендуется)</span>
+        </div>
+        <div class="mk-card">
+            <div class="mk-card-title">Очиститель кэша ОЗУ (Standby List) <span class="mk-badge-status mk-st-ok">БЕЗОПАСНО</span></div>
+            <div class="mk-mono" style="font-size:22px;font-weight:600;color:var(--m-accent)">76%</div>
+            <div class="mk-sub" style="margin:2px 0 8px;">Занято 12,2 ГБ из 16,0 ГБ · свободно 3,8 ГБ</div>
+            <div class="mk-opt-row"><span class="mk-opt"><span class="mk-toggle"></span>Автоочистка при занятой ОЗУ более 80%</span></div>
+            <div class="mk-note">Очистка Standby List убирает из памяти кэш файлов, который Windows держит «на всякий случай». Освобождает ОЗУ без перезагрузки и убирает фризы на 16 ГБ памяти.</div>
+        </div>
+        ${row('mk-st-ok', 'БЕЗОПАСНО', 'Схема питания «Максимальная производительность»', 'Что делает: процессор не сбрасывает частоту в играх и фоновых задачах, FPS ровнее.', 'Побочный эффект: чуть выше энергопотребление и нагрев в простое.', true)}
+        ${row('mk-st-warn', 'УМЕРЕННО', 'Отключение парковки ядер CPU (Core Parking = 100%)', 'Что делает: запрещает Windows усыплять часть ядер в простое, FPS стабильнее в динамичных сценах.', 'Внимание: выше нагрев и энергопотребление в простое, ноутбуки быстрее разряжаются.', false)}
+        ${row('mk-st-warn', 'УМЕРЕННО', 'Отключение сжатия памяти (Disable-MMAgent -mc)', 'Что делает: меньше нагрузки на CPU во время игры, меньше микрофризов.', 'Внимание: при 16 ГБ ОЗУ и меньше система раньше начнёт использовать файл подкачки на SSD.', false)}
+        ${row('mk-st-crit', 'ОПАСНО / ДЛЯ ПРОДВИНУТЫХ', 'Отключение митигаций Spectre / Meltdown', 'Что делает: даёт заметный прирост FPS на старых Intel (например, i3-10100F).', 'Внимание: снижает защиту системы от уязвимостей CPU. Перед применением - окно подтверждения и .reg-бэкап.', false)}
+        <div class="mk-note">Показаны 4 из 34 твиков. Полный список в приложении: Процессор и питание, Видеокарта и инпут-лаг, Оперативная память, Службы и телеметрия, Сеть, Интерфейс Windows.</div>`;
     }
 
     function panelStretch() {
@@ -338,7 +437,7 @@ mesh.quality "100"</pre>
             <div class="mk-card-title" style="font-size:10.5px;letter-spacing:.04em;color:var(--m-dim)">ТЕКУЩЕЕ РАЗРЕШЕНИЕ</div>
             <div class="mk-mono" style="font-size:22px;font-weight:600;color:var(--m-accent)">1920×1080 @ 144 Гц</div>
             <div class="mk-mono" style="font-size:12px;color:var(--m-muted);margin-top:4px;">Нативное разрешение: 1920×1080 @ 144 Гц</div>
-            <div class="mk-note">Чтобы картинка растянулась на весь экран, в панели NVIDIA / AMD выберите масштабирование «Полноэкранный режим», а в Rust — «Полный экран» или «Оконный без рамки».</div>
+            <div class="mk-note">Чтобы картинка растянулась на весь экран, в панели NVIDIA / AMD выберите масштабирование «Полноэкранный режим», а в Rust - «Полный экран» или «Оконный без рамки».</div>
         </div>
         <div class="mk-card">
             <div class="mk-card-title">Пресеты популярных PvP-разрешений (мониторы 16:9)</div>
@@ -380,7 +479,7 @@ mesh.quality "100"</pre>
             .map(([label, val]) => `<div class="mk-slider"><span>${label}</span><div class="bar"><i style="width:${val}%"></i><b style="left:${val}%"></b></div><span class="val">${val}</span></div>`).join('');
         return `
         <div class="mk-h1">Прицел (Crosshair X Style)</div>
-        <div class="mk-sub">Оверлей — отдельное прозрачное click-through окно Windows (Topmost, WS_EX_TRANSPARENT + WS_EX_LAYERED). Не читает память и не взаимодействует с RustClient.exe.</div>
+        <div class="mk-sub">Оверлей - отдельное прозрачное click-through окно Windows (Topmost, WS_EX_TRANSPARENT + WS_EX_LAYERED). Не читает память и не взаимодействует с RustClient.exe.</div>
         <div class="mk-cols">
             <div class="mk-card">
                 <div class="mk-card-title">Тип прицела</div>
@@ -435,7 +534,7 @@ mesh.quality "100"</pre>
                 return `<div class="mk-list-row"><span>${escapeHtml(RAID_TARGETS[it.target])} · ${escapeHtml(RAID_MATS[it.mat])} ×${it.qty} <span class="mk-mono" style="color:var(--m-dim)">· ${hp} HP</span></span>` +
                     `<button type="button" class="mk-copy" data-raid-remove="${idx}">Убрать</button></div>`;
             }).join('')
-            : '<div class="mk-empty">Список пуст. Добавьте первую цель — расчёт появится ниже.</div>';
+            : '<div class="mk-empty">Список пуст. Добавьте первую цель - расчёт появится ниже.</div>';
 
         const totals = raidTotals();
         const rows = EXPLOSIVES.map((e, i) =>
@@ -483,9 +582,9 @@ mesh.quality "100"</pre>
     function panelGenetics() {
         return `
         <div class="mk-h1">Генетика и скрещивание (Crossbreeding)</div>
-        <div class="mk-sub">Калькулятор выведения идеальных генов для конопли, ягод, картофеля и тыквы. Вес генов: зелёные G / Y / H — 0.6, красные W / X — 1.0. Цель: <b class="mk-mono" style="color:var(--m-text)">GGGYYY</b>.</div>
+        <div class="mk-sub">Калькулятор выведения идеальных генов для конопли, ягод, картофеля и тыквы. Вес генов: зелёные G / Y / H - 0.6, красные W / X - 1.0. Цель: <b class="mk-mono" style="color:var(--m-text)">GGGYYY</b>.</div>
         <div class="mk-card">
-            <div class="mk-card-title">Мои саженцы (2–6 слотов)</div>
+            <div class="mk-card-title">Мои саженцы (2-6 слотов)</div>
             <div class="mk-kv"><span>Саженец 1</span><span><span class="mk-bed-genes">${geneHtml('GGGGYY')}</span></span></div>
             <div class="mk-kv"><span>Саженец 2</span><span><span class="mk-bed-genes">${geneHtml('GYYYYY')}</span></span></div>
             <div class="mk-kv"><span>Саженец 3</span><span><span class="mk-bed-genes">${geneHtml('GGGYYY')}</span></span></div>
@@ -503,7 +602,7 @@ mesh.quality "100"</pre>
                 <div class="mk-bed-cell is-empty"></div>
                 <div class="mk-bed-cell is-empty"></div>
             </div>
-            <div class="mk-note">Центральный саженец получает комбинацию генов родителей. В приложении перебираются все комбинации из 2–4 родителей и показываются три лучших варианта.</div>
+            <div class="mk-note">Центральный саженец получает комбинацию генов родителей. В приложении перебираются все комбинации из 2-4 родителей и показываются три лучших варианта.</div>
         </div>`;
     }
 
@@ -547,21 +646,25 @@ mesh.quality "100"</pre>
     const PANELS = {
         diag: panelDiag,
         config: panelConfig,
+        binds: panelBinds,
         stretch: panelStretch,
         crosshair: panelCrosshair,
         cctv: panelCctv,
         raid: panelRaid,
         genetics: panelGenetics,
+        tweaks: panelTweaks,
         steam: panelSteam
     };
     const TAB_TITLES = {
         diag: 'Диагностика системы',
         config: 'Конфигуратор Rust',
+        binds: 'PvP-бинды',
         stretch: 'Растяг экрана',
         crosshair: 'Прицел',
         cctv: 'Коды камер',
         raid: 'Калькулятор рейда',
         genetics: 'Генетика',
+        tweaks: 'Система и Сеть',
         steam: 'Очистка и Steam'
     };
 

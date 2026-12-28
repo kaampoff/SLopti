@@ -83,11 +83,11 @@ public class CleanupSteamPage : PageBase
         launchBody.Children.Add(flagsTitle);
         var flags = new[]
         {
-            "-high — запуск процесса игры с высоким приоритетом CPU.",
-            "-cpuCount=N — число физических ядер, выделяемых игре (обычно равно числу ядер CPU).",
-            "-exThreads=N — число логических потоков (обычно равно числу потоков CPU).",
-            "-gc.buffer N — буфер сборщика мусора: 1024 для ≤8 ГБ ОЗУ, 2048 для 16 ГБ, 4096 для ≥32 ГБ.",
-            "-nolog — отключает запись логов (меньше обращений к диску).",
+            "-high - запуск процесса игры с высоким приоритетом CPU.",
+            "-cpuCount=N - число физических ядер, выделяемых игре (обычно равно числу ядер CPU).",
+            "-exThreads=N - число логических потоков (обычно равно числу потоков CPU).",
+            "-gc.buffer N - буфер сборщика мусора: 1024 для ≤8 ГБ ОЗУ, 2048 для 16 ГБ, 4096 для ≥32 ГБ.",
+            "-nolog - отключает запись логов (меньше обращений к диску).",
             "Устаревшие и вредные флаги (-force-feature-level-*, -no-singlethreaded, -maxmem) не используются."
         };
         foreach (var f in flags)
@@ -96,7 +96,7 @@ public class CleanupSteamPage : PageBase
             line.Margin = new Thickness(0, 2, 0, 0);
             launchBody.Children.Add(line);
         }
-        Add(Ui.Section("Параметры запуска Steam под ваше железо", "Строка формируется автоматически: cpuCount, exThreads и gc.buffer подбираются по характеристикам ПК. Запись — только в localconfig.vdf с резервной копией, старые сломанные параметры заменяются.", launchBody), bottom: 14);
+        Add(Ui.Section("Параметры запуска Steam под ваше железо", "Строка формируется автоматически: cpuCount, exThreads и gc.buffer подбираются по характеристикам ПК. Запись - только в localconfig.vdf с резервной копией, старые сломанные параметры заменяются.", launchBody), bottom: 14);
 
         // ================= Очистка =================
         var cleanBody = new StackPanel();
@@ -112,7 +112,7 @@ public class CleanupSteamPage : PageBase
         cleanBtns.Children.Add(cleanBtn);
         cleanBody.Children.Add(cleanBtns);
 
-        _cleanResult = Ui.Sub("Отметьте категории и нажмите «Очистить выбранное» — SLopti покажет, сколько МБ освобождено.");
+        _cleanResult = Ui.Sub("Отметьте категории и нажмите «Очистить выбранное» - SLopti покажет, сколько МБ освобождено.");
         cleanBody.Children.Add(_cleanResult);
 
         BuildCleanRows();
@@ -185,7 +185,7 @@ public class CleanupSteamPage : PageBase
         var path = SteamService.FindLocalConfigPath();
         if (string.IsNullOrEmpty(path))
         {
-            _currentOptions.Text = "localconfig.vdf не найден — запустите Steam хотя бы один раз.";
+            _currentOptions.Text = "localconfig.vdf не найден - запустите Steam хотя бы один раз.";
             return;
         }
         var cur = LaunchOptionsService.ReadLaunchOptions(path);
@@ -204,7 +204,7 @@ public class CleanupSteamPage : PageBase
         var path = SteamService.FindLocalConfigPath();
         if (string.IsNullOrEmpty(path))
         {
-            SetLaunchStatus("localconfig.vdf не найден — запустите Steam хотя бы один раз.", true);
+            SetLaunchStatus("localconfig.vdf не найден - запустите Steam хотя бы один раз.", true);
             return;
         }
         string opts = _launchBox.Text?.Trim() ?? "";
@@ -305,7 +305,7 @@ public class CleanupSteamPage : PageBase
             return;
         }
         var confirm = MessageBox.Show(Host, "Очистить выбранные категории?\n\n" + string.Join("\n", selected.Select(s => "• " + s.Title)) + "\n\nФайлы будут удалены безвозвратно (заблокированные файлы пропускаются).",
-            "SLopti — подтверждение очистки", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            "SLopti - подтверждение очистки", MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (confirm != MessageBoxResult.Yes) return;
 
         _cleanResult.Text = "Очистка…";

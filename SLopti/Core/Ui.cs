@@ -153,7 +153,7 @@ public static class Ui
         if (!double.IsNaN(width)) tb.Width = width;
         if (!string.IsNullOrEmpty(placeholder))
         {
-            // Простейший водяной знак через Tag и стиль не требуется — подсказка в ToolTip
+            // Простейший водяной знак через Tag и стиль не требуется - подсказка в ToolTip
             tb.ToolTip = placeholder;
         }
         return tb;

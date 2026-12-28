@@ -27,12 +27,12 @@ public static class HardwareService
 
     public sealed class Report
     {
-        public string CpuName = "—";
+        public string CpuName = "-";
         public int CpuCores;
         public int CpuThreads;
         public int CpuMaxMhz;
         public List<GpuInfo> Gpus = new();
-        public string ActiveGpuName = "—";
+        public string ActiveGpuName = "-";
         public bool HasIntegrated;
         public bool HasDiscrete;
         public bool ActiveIsDiscrete;
@@ -45,7 +45,7 @@ public static class HardwareService
         public string LocalConfigPath;
         public string RustPath;
         public string PowerSchemeGuid = "";
-        public string PowerSchemeName = "—";
+        public string PowerSchemeName = "-";
         public bool PowerIsHighPerformance;
         public bool HagsEnabled;
         public string LaunchOptions = "";
@@ -118,7 +118,7 @@ public static class HardwareService
         r.HasIntegrated = list.Any(g => g.IsIntegrated);
         r.HasDiscrete = list.Any(g => !g.IsIntegrated);
         var active = list.FirstOrDefault(g => g.IsActive) ?? list.FirstOrDefault();
-        r.ActiveGpuName = active?.Name ?? "—";
+        r.ActiveGpuName = active?.Name ?? "-";
         r.ActiveIsDiscrete = active != null && !active.IsIntegrated;
     }
 
@@ -150,7 +150,7 @@ public static class HardwareService
                 var hw = s?.GetValue("HardwareInformation.qwMemorySize");
                 var desc = s?.GetValue("DriverDesc") as string;
                 long bytes = 0;
-                if (hw is int i) bytes = (long)(uint)i; // 32-бит — возможна потеря
+                if (hw is int i) bytes = (long)(uint)i; // 32-бит - возможна потеря
                 else if (hw is long l) bytes = l;
                 if (bytes > 0 && desc != null && name.Contains(desc.Split(' ')[0], StringComparison.OrdinalIgnoreCase) || bytes > 0 && desc != null && desc.Contains(name.Split(' ')[0], StringComparison.OrdinalIgnoreCase))
                     return bytes;
@@ -289,7 +289,7 @@ public static class HardwareService
         "a1841308-3541-4fab-bc81-f71556f20b4a" => "Экономия энергии",
         "e9a42b02-d5df-448d-aa00-03f14749eb61" => "Максимальная производительность",
         var g when !string.IsNullOrEmpty(g) => g,
-        _ => "—"
+        _ => "-"
     };
 
     public static bool GetHags()

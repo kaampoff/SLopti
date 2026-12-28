@@ -119,8 +119,8 @@ public class DiagnosticsPage : PageBase
             if (r.CpuCores <= 2) kind = StatusKind.Critical;
             else if (r.CpuCores <= 4 || cpu.Contains("Celeron", StringComparison.OrdinalIgnoreCase) || cpu.Contains("Pentium", StringComparison.OrdinalIgnoreCase) || cpu.Contains("Athlon", StringComparison.OrdinalIgnoreCase))
                 kind = StatusKind.Warn;
-            string extra = kind == StatusKind.Critical ? "\nПроцессор слабый для Rust — ориентируйтесь на пресет «Максимальный FPS»." :
-                           kind == StatusKind.Warn ? "\n4 ядра — минимум для комфортной игры; используйте пресет «Слабый CPU / Средний GPU»." : "";
+            string extra = kind == StatusKind.Critical ? "\nПроцессор слабый для Rust - ориентируйтесь на пресет «Максимальный FPS»." :
+                           kind == StatusKind.Warn ? "\n4 ядра - минимум для комфортной игры; используйте пресет «Слабый CPU / Средний GPU»." : "";
             Row(kind, "Процессор", $"{cpu}\n{r.CpuCores} физических ядер / {r.CpuThreads} логических потоков · макс. {r.CpuMaxMhz} МГц{extra}");
         }
 
@@ -143,7 +143,7 @@ public class DiagnosticsPage : PageBase
             else if (!r.HasDiscrete)
             {
                 kind = StatusKind.Warn;
-                advice = "\nДискретная видеокарта не обнаружена — FPS в Rust будет низким.";
+                advice = "\nДискретная видеокарта не обнаружена - FPS в Rust будет низким.";
             }
             else if (r.HasDiscrete && r.ActiveIsDiscrete) kind = StatusKind.Ok;
             else kind = StatusKind.Info;
@@ -157,9 +157,9 @@ public class DiagnosticsPage : PageBase
             string speed = r.RamSpeedMhz > 0 ? $"{r.RamSpeedMhz} МГц" : "частота н/д";
             StatusKind kind = StatusKind.Ok;
             string advice = "";
-            if (gb < 8) { kind = StatusKind.Critical; advice = "\nМеньше 8 ГБ ОЗУ — Rust будет сильно тормозить."; }
-            else if (gb < 16) { kind = StatusKind.Warn; advice = "\n8–12 ГБ — желательно 16 ГБ и файл подкачки на SSD."; }
-            else if (r.RamSpeedMhz > 0 && r.RamSpeedMhz <= 2133) { kind = StatusKind.Warn; advice = "\n2133 МГц — вероятно, выключен профиль XMP / EXPO в BIOS."; }
+            if (gb < 8) { kind = StatusKind.Critical; advice = "\nМеньше 8 ГБ ОЗУ - Rust будет сильно тормозить."; }
+            else if (gb < 16) { kind = StatusKind.Warn; advice = "\n8-12 ГБ - желательно 16 ГБ и файл подкачки на SSD."; }
+            else if (r.RamSpeedMhz > 0 && r.RamSpeedMhz <= 2133) { kind = StatusKind.Warn; advice = "\n2133 МГц - вероятно, выключен профиль XMP / EXPO в BIOS."; }
             Row(kind, "Оперативная память", $"{gb:0.#} ГБ · {slots} · реальная частота {speed}{advice}");
         }
 
@@ -169,16 +169,16 @@ public class DiagnosticsPage : PageBase
             foreach (var d in r.Disks)
             {
                 string type = d.IsSsd ? "SSD" : d.Type == "HDD" ? "HDD" : d.Type == "???" ? "тип неизвестен" : d.Type;
-                sb.AppendLine($"{d.Letter} — {type}");
+                sb.AppendLine($"{d.Letter} - {type}");
             }
             if (r.Disks.Count == 0) sb.AppendLine("Накопители не определены.");
             sb.Append($"Windows: {(r.WindowsOnSsd ? "SSD" : "не SSD")} · Файл подкачки: {(r.PagefileOnSsd ? "SSD" : "не SSD")}");
             if (!string.IsNullOrEmpty(r.RustPath)) sb.Append($" · Rust: {(r.RustOnSsd ? "SSD" : "не SSD")}");
             StatusKind kind = StatusKind.Ok;
             string advice = "";
-            if (!r.WindowsOnSsd) { kind = StatusKind.Critical; advice = "\nWindows установлен не на SSD — это главный источник фризов."; }
-            else if (!string.IsNullOrEmpty(r.RustPath) && !r.RustOnSsd) { kind = StatusKind.Warn; advice = "\nRust установлен на HDD — перенесите игру на SSD."; }
-            else if (!string.IsNullOrEmpty(r.RustPath) && !r.PagefileOnSsd) { kind = StatusKind.Warn; advice = "\nФайл подкачки на HDD — перенесите на SSD."; }
+            if (!r.WindowsOnSsd) { kind = StatusKind.Critical; advice = "\nWindows установлен не на SSD - это главный источник фризов."; }
+            else if (!string.IsNullOrEmpty(r.RustPath) && !r.RustOnSsd) { kind = StatusKind.Warn; advice = "\nRust установлен на HDD - перенесите игру на SSD."; }
+            else if (!string.IsNullOrEmpty(r.RustPath) && !r.PagefileOnSsd) { kind = StatusKind.Warn; advice = "\nФайл подкачки на HDD - перенесите на SSD."; }
             Row(kind, "Накопители", sb.ToString() + advice);
         }
 
@@ -192,17 +192,17 @@ public class DiagnosticsPage : PageBase
 
         // 6. HAGS
         Row(r.HagsEnabled ? StatusKind.Ok : StatusKind.Warn, "HAGS",
-            r.HagsEnabled ? "Аппаратное планирование GPU включено (HwSchMode = 2)." : "Выключено — включите на вкладке «Система и Сеть» (требуется перезагрузка).");
+            r.HagsEnabled ? "Аппаратное планирование GPU включено (HwSchMode = 2)." : "Выключено - включите на вкладке «Система и Сеть» (требуется перезагрузка).");
 
         // 7. Параметры запуска Rust
         {
             if (string.IsNullOrEmpty(r.LocalConfigPath))
             {
-                Row(StatusKind.Info, "Запуск Rust", "localconfig.vdf Steam не найден — запустите Steam хотя бы раз.");
+                Row(StatusKind.Info, "Запуск Rust", "localconfig.vdf Steam не найден - запустите Steam хотя бы раз.");
             }
             else if (r.LaunchOptionIssues.Count > 0)
             {
-                Row(StatusKind.Warn, "Запуск Rust", $"Найдены проблемы в параметрах запуска: «{r.LaunchOptions}»\n— " + string.Join("\n— ", r.LaunchOptionIssues) + "\nНажмите «Автоисправить под моё железо».");
+                Row(StatusKind.Warn, "Запуск Rust", $"Найдены проблемы в параметрах запуска: «{r.LaunchOptions}»\n- " + string.Join("\n- ", r.LaunchOptionIssues) + "\nНажмите «Автоисправить под моё железо».");
             }
             else
             {
@@ -213,9 +213,9 @@ public class DiagnosticsPage : PageBase
 
         // 8. Rust путь
         Row(string.IsNullOrEmpty(r.RustPath) ? StatusKind.Warn : StatusKind.Ok, "Папка Rust",
-            string.IsNullOrEmpty(r.RustPath) ? "Папка Rust не найдена — проверьте установку Steam и Rust." : r.RustPath);
+            string.IsNullOrEmpty(r.RustPath) ? "Папка Rust не найдена - проверьте установку Steam и Rust." : r.RustPath);
 
-        _summary.Text = $"Проверено пунктов: {ok + warn + crit}. Норма — {ok}, внимание — {warn}, критично — {crit}." +
+        _summary.Text = $"Проверено пунктов: {ok + warn + crit}. Норма - {ok}, внимание - {warn}, критично - {crit}." +
                         (crit > 0 ? " Устраните критические проблемы в первую очередь." : warn > 0 ? " Рекомендуется выполнить «Автоисправить под моё железо»." : " Система настроена оптимально.");
         _summary.SetResourceReference(TextBlock.ForegroundProperty, crit > 0 ? "Brush.Danger" : warn > 0 ? "Brush.Warn" : "Brush.Success");
     }
@@ -237,7 +237,7 @@ public class DiagnosticsPage : PageBase
         {
             if (ProcessRunner.IsProcessRunning("steam"))
             {
-                notes.Add("• Параметры запуска: Steam запущен — закройте Steam и повторите автоисправление.");
+                notes.Add("• Параметры запуска: Steam запущен - закройте Steam и повторите автоисправление.");
             }
             else
             {
@@ -248,7 +248,7 @@ public class DiagnosticsPage : PageBase
             }
         }
 
-        // 2. client.cfg — сбалансированный пресет
+        // 2. client.cfg - сбалансированный пресет
         var rust = r.RustPath ?? SteamService.FindRustPath();
         if (!string.IsNullOrEmpty(rust))
         {
@@ -281,7 +281,7 @@ public class DiagnosticsPage : PageBase
             else notes.Add("• HAGS: нужны права администратора.");
         }
 
-        if (notes.Count == 0) notes.Add("Всё уже настроено оптимально — изменений не требуется.");
+        if (notes.Count == 0) notes.Add("Всё уже настроено оптимально - изменений не требуется.");
         Host.ShowInfoDialog("Автоисправление под ваше железо", string.Join("\n", notes));
         Host.SetStatus("Автоисправление завершено.");
         await Task.Delay(300);

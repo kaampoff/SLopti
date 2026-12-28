@@ -43,7 +43,7 @@ public class RaidCalcPage : PageBase
 
         // ---- Список целей ----
         _listPanel = new StackPanel();
-        _emptyText = Ui.Sub("Список пуст. Добавьте первую цель — расчёт появится ниже.");
+        _emptyText = Ui.Sub("Список пуст. Добавьте первую цель - расчёт появится ниже.");
         _listPanel.Children.Add(_emptyText);
         Add(Ui.Section("Цели рейда", null, _listPanel), bottom: 14);
 
@@ -218,6 +218,6 @@ public class RaidCalcPage : PageBase
 
         _statusText.Text = _items.Count == 0
             ? "Список целей пуст."
-            : $"Для выбранного типа «{e.Name}» потребуется {count:N0} ед. — ресурсы посчитаны с округлением вверх.";
+            : $"Для выбранного типа «{e.Name}» потребуется {count:N0} ед. - ресурсы посчитаны с округлением вверх.";
     }
 }

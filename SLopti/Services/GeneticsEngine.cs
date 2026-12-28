@@ -1,6 +1,6 @@
 namespace SLopti.Services;
 
-/// <summary>Калькулятор генетики Rust: подбор 2–4 родителей вокруг центрального саженца.</summary>
+/// <summary>Калькулятор генетики Rust: подбор 2-4 родителей вокруг центрального саженца.</summary>
 public static class GeneticsEngine
 {
     public const string GeneAlphabet = "GYHWX";
@@ -17,9 +17,9 @@ public static class GeneticsEngine
 
     public static readonly (string Id, string Name, string Pattern, string Description)[] Goals =
     {
-        ("GGGGGG", "GGGGGG — максимальная скорость роста", "GGGGGG", "Идеальный посев для быстрого оборота грядок."),
-        ("GGGYYY", "GGGYYY — баланс роста и урожая", "GGGYYY", "Классический рабочий геном для фермеров."),
-        ("GGGGYY", "GGGGYY — урожай при быстром росте", "GGGGYY", "Больше ягод/плодов без потери темпа.")
+        ("GGGGGG", "GGGGGG - максимальная скорость роста", "GGGGGG", "Идеальный посев для быстрого оборота грядок."),
+        ("GGGYYY", "GGGYYY - баланс роста и урожая", "GGGYYY", "Классический рабочий геном для фермеров."),
+        ("GGGGYY", "GGGGYY - урожай при быстром росте", "GGGGYY", "Больше ягод/плодов без потери темпа.")
     };
 
     public sealed class Seedling
@@ -56,7 +56,7 @@ public static class GeneticsEngine
                 counts[g] = counts.GetValueOrDefault(g) + 1;
             }
             if (counts.Count == 1) unanimous++;
-            // Побеждает ген с максимальным весом; при равенстве — совпадающий с целью, затем зеленее.
+            // Побеждает ген с максимальным весом; при равенстве - совпадающий с целью, затем зеленее.
             char best = sums.OrderByDescending(kv => kv.Value)
                             .ThenByDescending(kv => pos < targetPattern.Length && kv.Key == targetPattern[pos])
                             .ThenByDescending(kv => IsGreen(kv.Key))
@@ -82,7 +82,7 @@ public static class GeneticsEngine
         return score;
     }
 
-    /// <summary>Перебор всех комбинаций родителей размером 2–4, возвращает лучшие (до topCount).</summary>
+    /// <summary>Перебор всех комбинаций родителей размером 2-4, возвращает лучшие (до topCount).</summary>
     public static List<Combo> FindBest(IReadOnlyList<Seedling> seedlings, string targetPattern, int topCount = 3)
     {
         var results = new List<Combo>();

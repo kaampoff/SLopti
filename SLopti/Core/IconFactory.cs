@@ -39,7 +39,8 @@ public static class IconFactory
         ["plus"] = "M12 5 V19 M5 12 H19",
         ["download"] = "M12 4 V15 M7.5 10.5 L12 15 L16.5 10.5 M5 19 H19",
         ["play"] = "M7 4.5 L19 12 L7 19.5 Z",
-        ["about"] = "M12 3 A9 9 0 1 0 12.01 3 M12 8 V8.2 M12 11 V16"
+        ["about"] = "M12 3 A9 9 0 1 0 12.01 3 M12 8 V8.2 M12 11 V16",
+        ["keyboard"] = "M3 7 H21 V17 H3 Z M6 10 H7.5 M10 10 H11.5 M14 10 H15.5 M18 10 H18.5 M7 14 H17"
     };
 
     public static Geometry GetGeometry(string name)

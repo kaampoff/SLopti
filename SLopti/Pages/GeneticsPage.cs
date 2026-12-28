@@ -34,7 +34,7 @@ public class GeneticsPage : PageBase
         legend.Children.Add(GeneChip('H', "выносливость"));
         legend.Children.Add(GeneChip('W', "красный ген"));
         legend.Children.Add(GeneChip('X', "красный ген"));
-        var weights = Ui.Sub("  Вес генов при наследовании: зелёные G / Y / H — 0.6, красные W / X — 1.0.");
+        var weights = Ui.Sub("  Вес генов при наследовании: зелёные G / Y / H - 0.6, красные W / X - 1.0.");
         weights.Margin = new Thickness(0, 0, 0, 6);
         weights.VerticalAlignment = VerticalAlignment.Center;
         legend.Children.Add(weights);
@@ -50,7 +50,7 @@ public class GeneticsPage : PageBase
         _addBtn = Ui.Btn("Добавить саженец", (_, _) => AddSeedling(), "Btn.Secondary", "plus");
         _addBtn.HorizontalAlignment = HorizontalAlignment.Left;
         slotsBody.Children.Add(_addBtn);
-        Add(Ui.Section("Мои саженцы (2–6 слотов)", null, slotsBody), bottom: 14);
+        Add(Ui.Section("Мои саженцы (2-6 слотов)", null, slotsBody), bottom: 14);
 
         // ---- Кнопка расчёта ----
         var calcBtn = Ui.Btn("Подобрать схему грядки", (_, _) => Compute(), "Btn.Primary", "genetics");
@@ -77,7 +77,7 @@ public class GeneticsPage : PageBase
             Height = 24,
             CornerRadius = new CornerRadius(4),
             Margin = new Thickness(0, 0, 4, 4),
-            ToolTip = $"{gene} — {tooltip} (вес {GeneticsEngine.Weight(gene):0.0})",
+            ToolTip = $"{gene} - {tooltip} (вес {GeneticsEngine.Weight(gene):0.0})",
             Child = Ui.Mono(gene.ToString(), 12.5, green ? "Brush.Success" : "Brush.Danger", FontWeights.SemiBold)
         };
         b.Child.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Center);
@@ -282,7 +282,7 @@ public class GeneticsPage : PageBase
         var parentText = Ui.Sub("Родители: " + parents);
         parentText.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Text");
         body.Children.Add(parentText);
-        var predText = Ui.Sub("Ожидаемый геном потомка: " + combo.Predicted + (combo.Predicted == target ? " — полное совпадение с целью!" : ""));
+        var predText = Ui.Sub("Ожидаемый геном потомка: " + combo.Predicted + (combo.Predicted == target ? " - полное совпадение с целью!" : ""));
         predText.Margin = new Thickness(0, 3, 0, 0);
         body.Children.Add(predText);
 

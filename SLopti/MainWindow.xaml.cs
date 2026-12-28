@@ -35,6 +35,8 @@ public partial class MainWindow : Window
     private PageBase _current;
     private bool _firstSelect = true;
     private bool _themeReady;
+    private Action<string> _keyCaptureCallback;
+    private Action _keyCaptureCancel;
 
     private readonly DispatcherTimer _rustTimer;
     private bool _rustWasRunning;
@@ -62,6 +64,51 @@ public partial class MainWindow : Window
 
         Loaded += MainWindow_Loaded;
         Closing += MainWindow_Closing;
+        PreviewKeyDown += MainWindow_PreviewKeyDown;
+        PreviewMouseDown += MainWindow_PreviewMouseDown;
+    }
+
+    // ================= Захват клавиш для PvP-биндов =================
+    public void BeginKeyCapture(Action<string> onCaptured, Action onCancel = null)
+    {
+        _keyCaptureCallback = onCaptured;
+        _keyCaptureCancel = onCancel;
+        SetStatus("Нажмите клавишу или кнопку мыши для назначения бинда. Esc - отмена.");
+    }
+
+    public void CancelKeyCapture()
+    {
+        var cancel = _keyCaptureCancel;
+        _keyCaptureCallback = null;
+        _keyCaptureCancel = null;
+        cancel?.Invoke();
+        SetStatus("Назначение клавиши отменено.");
+    }
+
+    private void MainWindow_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (_keyCaptureCallback == null) return;
+        e.Handled = true;
+        if (e.Key == Key.Escape) { CancelKeyCapture(); return; }
+        if (e.Key is Key.System or Key.ImeProcessed or Key.DeadCharProcessed) return;
+        var mapped = KeyNameMapper.MapKey(e.Key);
+        if (mapped == null) return;
+        var cb = _keyCaptureCallback;
+        _keyCaptureCallback = null;
+        _keyCaptureCancel = null;
+        cb(mapped);
+    }
+
+    private void MainWindow_PreviewMouseDown(object sender, MouseButtonEventArgs e)
+    {
+        if (_keyCaptureCallback == null) return;
+        e.Handled = true;
+        var mapped = KeyNameMapper.MapMouse(e.ChangedButton);
+        if (mapped == null) return;
+        var cb = _keyCaptureCallback;
+        _keyCaptureCallback = null;
+        _keyCaptureCancel = null;
+        cb(mapped);
     }
 
     // ================= Навигация =================
@@ -71,6 +118,7 @@ public partial class MainWindow : Window
         {
             ("Диагностика системы", "diagnostics", () => new DiagnosticsPage(this)),
             ("Конфигуратор Rust", "config", () => new RustConfigPage(this)),
+            ("PvP-бинды", "keyboard", () => new PvpBindsPage(this)),
             ("Растяг экрана", "stretch", () => new StretchedResPage(this)),
             ("Прицел", "crosshair", () => { Crosshair = new CrosshairPage(this); return Crosshair; }),
             ("Коды камер", "camera", () => new CctvPage(this)),
@@ -305,7 +353,7 @@ public partial class MainWindow : Window
         if (ok)
         {
             StretchedActive = false;
-            SetStatus($"RustClient.exe закрыт — автоматически возвращено родное разрешение {nw}×{nh}.");
+            SetStatus($"RustClient.exe закрыт - автоматически возвращено родное разрешение {nw}×{nh}.");
         }
     }
 
@@ -322,7 +370,7 @@ public partial class MainWindow : Window
 
     public void ShowInfoDialog(string title, string text)
     {
-        MessageBox.Show(this, text, "SLopti — " + title, MessageBoxButton.OK, MessageBoxImage.Information);
+        MessageBox.Show(this, text, "SLopti - " + title, MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
     // ================= Кнопки окна =================

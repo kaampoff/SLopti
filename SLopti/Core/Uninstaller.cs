@@ -11,7 +11,7 @@ public static class Uninstaller
     {
         var answer = MessageBox.Show(
             "Удалить SLopti с этого компьютера?\n\nБудут удалены: приложение, ярлык на рабочем столе, параметры и запись в списке установленных приложений Windows.",
-            "SLopti — удаление", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            "SLopti - удаление", MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (answer != MessageBoxResult.Yes) return;
 
         try
@@ -42,7 +42,7 @@ public static class Uninstaller
             }
             catch { }
 
-            // 4. Папка программы — отложенное удаление после выхода процесса
+            // 4. Папка программы - отложенное удаление после выхода процесса
             if (!string.IsNullOrEmpty(dir) && File.Exists(Path.Combine(dir, "SLopti.exe")))
             {
                 try
@@ -60,11 +60,11 @@ public static class Uninstaller
                 catch { }
             }
 
-            MessageBox.Show("SLopti удалён. Спасибо, что пользовались!", "SLopti — удаление", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show("SLopti удалён. Спасибо, что пользовались!", "SLopti - удаление", MessageBoxButton.OK, MessageBoxImage.Information);
         }
         catch (Exception ex)
         {
-            MessageBox.Show("Ошибка удаления: " + ex.Message, "SLopti — удаление", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show("Ошибка удаления: " + ex.Message, "SLopti - удаление", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 }

@@ -44,7 +44,7 @@ public static class RustConfigIO
 
             var merged = RustConfigService.MergeBinds(text, binds);
             File.WriteAllText(path, merged, new System.Text.UTF8Encoding(false));
-            return (true, $"keys.cfg обновлён: добавлено/заменено биндов — {binds.Count}. Личные бинды сохранены.");
+            return (true, $"keys.cfg обновлён: добавлено/заменено биндов - {binds.Count}. Личные бинды сохранены.");
         }
         catch (Exception ex)
         {

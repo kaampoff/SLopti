@@ -1,5 +1,5 @@
 /* ============================================================
-   SLopti — промо-сайт. Дизайн-система: Obsidian Rust
+   SLopti - промо-сайт. Дизайн-система: Obsidian Rust
    Глубокий чёрный #09090B, карточки #111114, границы 1px #222226,
    акцент #D95338, скругления 6px (карточки) и 4px (кнопки).
    ============================================================ */
@@ -291,28 +291,64 @@ a { color: var(--text); }
     --m-text: #FFFFFF; --m-muted: #A1A1AA; --m-dim: #6E6E78;
 }
 .mockup[data-theme="CarbonEmerald"] {
-    --m-bg: #0A0D0C; --m-sidebar: #0B100E; --m-surface: #101513; --m-surface2: #141B18; --m-hover: #17201C;
-    --m-input: #0C1210; --m-border: #1E2A25; --m-border-strong: #2B3B34;
+    --m-bg: #080C0A; --m-sidebar: #0A0F0C; --m-surface: #0E1511; --m-surface2: #121A15; --m-hover: #16211B;
+    --m-input: #0A110E; --m-border: #1B2B24; --m-border-strong: #283E34;
     --m-accent: #10B981; --m-accent-soft: rgba(16, 185, 129, .15); --m-accent-text: #04110C;
     --m-text: #ECFDF5; --m-muted: #94A89F; --m-dim: #61756C;
 }
 .mockup[data-theme="MidnightCobalt"] {
-    --m-bg: #080B12; --m-sidebar: #090D16; --m-surface: #0F1420; --m-surface2: #131A29; --m-hover: #161D2C;
-    --m-input: #0B1019; --m-border: #1E2739; --m-border-strong: #2A3650;
+    --m-bg: #070A12; --m-sidebar: #080C16; --m-surface: #0D121E; --m-surface2: #111827; --m-hover: #151D2E;
+    --m-input: #0A0F19; --m-border: #1C2538; --m-border-strong: #283550;
     --m-accent: #3B82F6; --m-accent-soft: rgba(59, 130, 246, .15); --m-accent-text: #FFFFFF;
     --m-text: #EFF6FF; --m-muted: #94A3B8; --m-dim: #5F6E86;
 }
 .mockup[data-theme="StealthAmber"] {
-    --m-bg: #0C0A09; --m-sidebar: #0E0B0A; --m-surface: #141110; --m-surface2: #191513; --m-hover: #1C1815;
-    --m-input: #100D0C; --m-border: #29231F; --m-border-strong: #3A322C;
-    --m-accent: #D97706; --m-accent-soft: rgba(217, 119, 6, .15); --m-accent-text: #1C1204;
+    --m-bg: #0C0A08; --m-sidebar: #0E0B09; --m-surface: #14110E; --m-surface2: #191512; --m-hover: #1D1814;
+    --m-input: #100D0B; --m-border: #2A231D; --m-border-strong: #3C3128;
+    --m-accent: #F59E0B; --m-accent-soft: rgba(245, 158, 11, .15); --m-accent-text: #1C1204;
     --m-text: #FAFAF9; --m-muted: #A8A29E; --m-dim: #776F6A;
 }
 .mockup[data-theme="MonochromeSlate"] {
-    --m-bg: #0F1115; --m-sidebar: #0E1014; --m-surface: #15181D; --m-surface2: #1A1E24; --m-hover: #1C2027;
-    --m-input: #12151A; --m-border: #272C35; --m-border-strong: #363D49;
-    --m-accent: #94A3B8; --m-accent-soft: rgba(148, 163, 184, .15); --m-accent-text: #0F1115;
+    --m-bg: #0D0F12; --m-sidebar: #0E1014; --m-surface: #14171C; --m-surface2: #191D23; --m-hover: #1C2128;
+    --m-input: #111418; --m-border: #262C35; --m-border-strong: #363E4A;
+    --m-accent: #94A3B8; --m-accent-soft: rgba(148, 163, 184, .15); --m-accent-text: #0D0F12;
     --m-text: #F1F5F9; --m-muted: #94A3B8; --m-dim: #64748B;
+}
+.mockup[data-theme="CrimsonTactical"] {
+    --m-bg: #0C0809; --m-sidebar: #0E090A; --m-surface: #140D0F; --m-surface2: #1A1114; --m-hover: #201418;
+    --m-input: #100A0C; --m-border: #2A1A1E; --m-border-strong: #3A2429;
+    --m-accent: #EF4444; --m-accent-soft: rgba(239, 68, 68, .15); --m-accent-text: #FFFFFF;
+    --m-text: #FEF2F2; --m-muted: #B8A6A9; --m-dim: #7A696C;
+}
+.mockup[data-theme="ArcticCyan"] {
+    --m-bg: #070C0E; --m-sidebar: #081013; --m-surface: #0D171B; --m-surface2: #111E23; --m-hover: #15252B;
+    --m-input: #0A1317; --m-border: #1A2C33; --m-border-strong: #274049;
+    --m-accent: #06B6D4; --m-accent-soft: rgba(6, 182, 212, .15); --m-accent-text: #04181D;
+    --m-text: #ECFEFF; --m-muted: #8FB0B8; --m-dim: #5A7A82;
+}
+.mockup[data-theme="RoyalViolet"] {
+    --m-bg: #0A0810; --m-sidebar: #0C0A14; --m-surface: #120F1D; --m-surface2: #171326; --m-hover: #1C172E;
+    --m-input: #0D0B15; --m-border: #261F3B; --m-border-strong: #372D55;
+    --m-accent: #8B5CF6; --m-accent-soft: rgba(139, 92, 246, .15); --m-accent-text: #FFFFFF;
+    --m-text: #F5F3FF; --m-muted: #A39BBE; --m-dim: #6B6390;
+}
+.mockup[data-theme="SulfurLime"] {
+    --m-bg: #0A0B08; --m-sidebar: #0C0E0A; --m-surface: #12150E; --m-surface2: #171B12; --m-hover: #1C2117;
+    --m-input: #0D100B; --m-border: #262C1E; --m-border-strong: #39422C;
+    --m-accent: #84CC16; --m-accent-soft: rgba(132, 204, 22, .15); --m-accent-text: #0C1204;
+    --m-text: #F7FEE7; --m-muted: #A5B08F; --m-dim: #6F7A5E;
+}
+.mockup[data-theme="CopperSand"] {
+    --m-bg: #0D0A08; --m-sidebar: #100C0A; --m-surface: #16110E; --m-surface2: #1C1612; --m-hover: #221A15;
+    --m-input: #110D0A; --m-border: #2C221B; --m-border-strong: #3F3127;
+    --m-accent: #EA580C; --m-accent-soft: rgba(234, 88, 12, .15); --m-accent-text: #FFFFFF;
+    --m-text: #FFF7ED; --m-muted: #B5A394; --m-dim: #7C6B5E;
+}
+.mockup[data-theme="DeepGraphite"] {
+    --m-bg: #101012; --m-sidebar: #121214; --m-surface: #17171A; --m-surface2: #1C1C20; --m-hover: #212126;
+    --m-input: #131315; --m-border: #2A2A2F; --m-border-strong: #3A3A41;
+    --m-accent: #E4E4E7; --m-accent-soft: rgba(228, 228, 231, .15); --m-accent-text: #101012;
+    --m-text: #FAFAFA; --m-muted: #A1A1AA; --m-dim: #6E6E78;
 }
 
 .mk-titlebar {
@@ -660,6 +696,35 @@ a { color: var(--text); }
 .mk-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; }
 .mk-cols .mk-card { margin-bottom: 10px; }
 
+/* Вкладка «Конфигуратор»: карточка параметра */
+.mk-param-row { padding: 8px 0; border-bottom: 1px solid var(--m-border); }
+.mk-param-row:last-child { border-bottom: 0; }
+.mk-param-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.mk-param-key { color: var(--m-text); font-size: 12px; font-weight: 600; }
+.mk-param-title { color: var(--m-muted); font-size: 11px; }
+.mk-param-row .mk-slider { margin: 6px 0 2px; }
+.mk-param-desc { color: var(--m-muted); font-size: 11px; line-height: 1.5; margin-top: 4px; }
+
+/* Вкладка «PvP-бинды» */
+.mk-bind-row {
+    display: grid;
+    grid-template-columns: 36px 1.1fr 0.9fr 1.4fr;
+    gap: 10px;
+    align-items: center;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--m-border);
+    font-size: 12px;
+}
+.mk-bind-row:last-child { border-bottom: 0; }
+.mk-bind-title { color: var(--m-text); min-width: 0; }
+.mk-bind-key { color: var(--m-accent); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mk-bind-cmd { color: var(--m-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Вкладка «Система и Сеть»: карточка твика */
+.mk-tweak-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 4px; }
+.mk-tweak-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.mk-tweak-foot .mk-btn { height: 26px; padding: 0 10px; font-size: 11.5px; }
+
 /* ================= Bento-сетка ================= */
 .bento {
     display: grid;
@@ -832,6 +897,8 @@ a { color: var(--text); }
     .mk-slider { grid-template-columns: 96px 1fr 34px; }
     .mk-cols { grid-template-columns: 1fr; }
     .mk-bed { grid-template-columns: repeat(3, 1fr); }
+    .mk-bind-row { grid-template-columns: 32px 1fr; row-gap: 2px; }
+    .mk-bind-key, .mk-bind-cmd { grid-column: 2; }
     .mk-status-right { display: none; }
     .cta-box { padding: 22px; }
 }

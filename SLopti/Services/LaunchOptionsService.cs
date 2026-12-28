@@ -51,7 +51,7 @@ public static class LaunchOptionsService
             else
             {
                 int v = int.Parse(m.Groups[1].Value);
-                if (v != 1024 && v != 2048 && v != 4096) issues.Add($"-gc.buffer {v} — не рекомендуется (используйте 1024 / 2048 / 4096)");
+                if (v != 1024 && v != 2048 && v != 4096) issues.Add($"-gc.buffer {v} - не рекомендуется (используйте 1024 / 2048 / 4096)");
             }
         }
         if (lower.Contains("-maxmem")) issues.Add("флаг -maxmem устарел и не используется движком");
@@ -106,7 +106,7 @@ public static class LaunchOptionsService
 
             if (range == null)
             {
-                // Блок приложения отсутствует — вставляем перед закрытием блока "apps"
+                // Блок приложения отсутствует - вставляем перед закрытием блока "apps"
                 int appsOpen = FindBlockOpen(lines, "\"apps\"", 0, lines.Count - 1);
                 if (appsOpen < 0) return (false, "Не найден раздел \"apps\" в localconfig.vdf.");
                 int appsClose = FindBlockClose(lines, appsOpen);

@@ -11,10 +11,16 @@ public static class ThemeManager
     {
         new("ObsidianRust",    "Obsidian Rust",    "#D95338", "#09090B", "#111114"),
         new("PureOLED",        "Pure OLED",        "#F4F4F5", "#000000", "#0A0A0B"),
-        new("CarbonEmerald",   "Carbon Emerald",   "#10B981", "#0A0D0C", "#101513"),
-        new("MidnightCobalt",  "Midnight Cobalt",  "#3B82F6", "#080B12", "#0F1420"),
-        new("StealthAmber",    "Stealth Amber",    "#D97706", "#0C0A09", "#141110"),
-        new("MonochromeSlate", "Monochrome Slate", "#94A3B8", "#0F1115", "#15181D"),
+        new("CarbonEmerald",   "Carbon Emerald",   "#10B981", "#080C0A", "#0E1511"),
+        new("MidnightCobalt",  "Midnight Cobalt",  "#3B82F6", "#070A12", "#0D121E"),
+        new("StealthAmber",    "Stealth Amber",    "#F59E0B", "#0C0A08", "#14110E"),
+        new("MonochromeSlate", "Monochrome Slate", "#94A3B8", "#0D0F12", "#14171C"),
+        new("CrimsonTactical", "Crimson Tactical", "#EF4444", "#0C0809", "#140D0F"),
+        new("ArcticCyan",      "Arctic Cyan",      "#06B6D4", "#070C0E", "#0D171B"),
+        new("RoyalViolet",     "Royal Violet",     "#8B5CF6", "#0A0810", "#120F1D"),
+        new("SulfurLime",      "Sulfur Lime",      "#84CC16", "#0A0B08", "#12150E"),
+        new("CopperSand",      "Copper Sand",      "#EA580C", "#0D0A08", "#16110E"),
+        new("DeepGraphite",    "Deep Graphite",    "#E4E4E7", "#101012", "#17171A"),
     };
 
     private static ResourceDictionary _appResources;

@@ -8,7 +8,7 @@ using System.Windows.Threading;
 using SLopti.Core;
 using SLopti.Services;
 
-/// <summary>Вкладка 5: Коды камер (CCTV Station) — справочник кодов для Computer Station.</summary>
+/// <summary>Вкладка 5: Коды камер (CCTV Station) - справочник кодов для Computer Station.</summary>
 public class CctvPage : PageBase
 {
     private readonly TextBox _search;
@@ -49,7 +49,7 @@ public class CctvPage : PageBase
 
         // ---- Список кодов ----
         _list = new StackPanel();
-        Add(Ui.Section("Коды камер", "Нажмите «Копировать» — код сразу окажется в буфере обмена.", _list), bottom: 14);
+        Add(Ui.Section("Коды камер", "Нажмите «Копировать» - код сразу окажется в буфере обмена.", _list), bottom: 14);
 
         // ---- Динамические коды ----
         var dynBody = new StackPanel();

@@ -31,8 +31,8 @@ public class StretchedResPage : PageBase
         AddHeader("Растяг экрана (Stretched Res)", "Смена разрешения Windows через EnumDisplaySettings / ChangeDisplaySettingsEx. Файлы Rust не изменяются.");
 
         // ---- Текущий режим ----
-        _currentText = Ui.Mono("—", 22, "Brush.Accent", FontWeights.SemiBold);
-        _nativeText = Ui.Mono("—", 13, "Brush.Muted");
+        _currentText = Ui.Mono("-", 22, "Brush.Accent", FontWeights.SemiBold);
+        _nativeText = Ui.Mono("-", 13, "Brush.Muted");
         _nativeText.Margin = new Thickness(0, 6, 0, 0);
         _statusText = Ui.Sub("Готово.");
         _statusText.Margin = new Thickness(0, 10, 0, 0);
@@ -43,7 +43,7 @@ public class StretchedResPage : PageBase
         currentBody.Children.Add(_currentText);
         currentBody.Children.Add(_nativeText);
         currentBody.Children.Add(_statusText);
-        var note = Ui.Sub("Чтобы картинка растянулась на весь экран, в панели NVIDIA / AMD выберите масштабирование «Полноэкранный режим» (Full-screen), а в Rust — режим «Полный экран» или «Оконный без рамки». SLopti меняет только разрешение рабочего стола.");
+        var note = Ui.Sub("Чтобы картинка растянулась на весь экран, в панели NVIDIA / AMD выберите масштабирование «Полноэкранный режим» (Full-screen), а в Rust - режим «Полный экран» или «Оконный без рамки». SLopti меняет только разрешение рабочего стола.");
         note.Margin = new Thickness(0, 10, 0, 0);
         currentBody.Children.Add(note);
         Add(Ui.Card(currentBody, 16), bottom: 14);
@@ -75,7 +75,7 @@ public class StretchedResPage : PageBase
         var row = new WrapPanel();
         _wBox = Ui.Input("1920", "Ширина", 86, mono: true);
         _hBox = Ui.Input("1080", "Высота", 86, mono: true);
-        _hzBox = Ui.Input("0", "Гц (0 — макс.)", 86, mono: true);
+        _hzBox = Ui.Input("0", "Гц (0 - макс.)", 86, mono: true);
         row.Children.Add(MakeField("Ширина", _wBox));
         row.Children.Add(MakeField("Высота", _hBox));
         row.Children.Add(MakeField("Гц (0 = макс.)", _hzBox));
@@ -100,7 +100,7 @@ public class StretchedResPage : PageBase
         var restoreBtn = Ui.Btn("Вернуть нативное разрешение", (_, _) => RestoreNative(), "Btn.Secondary", "refresh");
         restoreRow.Children.Add(restoreBtn);
         restoreRow.Children.Add(Ui.Badge("Ctrl+Alt+F7", "Brush.Accent", "Brush.AccentSoft", mono: true));
-        restoreRow.Children.Add(Ui.Text("— горячая клавиша мгновенного возврата", 12, "Brush.Muted"));
+        restoreRow.Children.Add(Ui.Text("- горячая клавиша мгновенного возврата", 12, "Brush.Muted"));
         safetyBody.Children.Add(restoreRow);
 
         _autoCheck = Ui.Check("Автоматически возвращать родное разрешение при закрытии RustClient.exe");
@@ -197,13 +197,13 @@ public class StretchedResPage : PageBase
         if (hzText.Length == 0) hzText = "0";
         if (!int.TryParse(hzText, out hz))
         {
-            _validationText.Text = "Частота должна быть целым числом (0 — автоматически).";
+            _validationText.Text = "Частота должна быть целым числом (0 - автоматически).";
             _validationText.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Danger");
             return false;
         }
         if (w < 640 || w > 7680 || h < 480 || h > 4320 || hz < 0 || hz > 500)
         {
-            _validationText.Text = "Допустимый диапазон: ширина 640–7680, высота 480–4320, частота 0–500 Гц.";
+            _validationText.Text = "Допустимый диапазон: ширина 640-7680, высота 480-4320, частота 0-500 Гц.";
             _validationText.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Danger");
             return false;
         }

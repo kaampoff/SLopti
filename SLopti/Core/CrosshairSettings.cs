@@ -20,7 +20,7 @@ public sealed class CrosshairSettings
     public double Length { get; set; } = 8;
     public double Thickness { get; set; } = 2;
     public double Gap { get; set; } = 4;
-    public double Rounding { get; set; } = 1; // 0 — прямые края, 1 — скруглённые
+    public double Rounding { get; set; } = 1; // 0 - прямые края, 1 - скруглённые
     public bool CenterDot { get; set; } = false;
     public double DotSize { get; set; } = 3;
     public bool Outline { get; set; } = true;
@@ -89,7 +89,7 @@ public static class CrosshairRenderer
         var round = s.Rounding > 0.5 ? PenLineCap.Round : PenLineCap.Flat;
         double arrowHalf = Math.Max(4, gap + len * 0.6);
 
-        // 1) Обводка (толще, чёрная) — рисуется под основным цветом
+        // 1) Обводка (толще, чёрная) - рисуется под основным цветом
         if (s.Outline)
         {
             dc.PushOpacity(Math.Clamp(s.Opacity, 0.05, 1));

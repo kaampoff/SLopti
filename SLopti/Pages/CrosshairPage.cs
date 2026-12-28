@@ -7,7 +7,7 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using SLopti.Core;
 
-/// <summary>Вкладка 4: Прицел (Crosshair X Style) — конструктор click-through оверлея.</summary>
+/// <summary>Вкладка 4: Прицел (Crosshair X Style) - конструктор click-through оверлея.</summary>
 public class CrosshairPage : PageBase
 {
     private readonly CrosshairSettings _s;
@@ -155,7 +155,7 @@ public class CrosshairPage : PageBase
         _codeBox.Margin = new Thickness(0, 4, 0, 8);
         presets.Children.Add(_codeBox);
         var codeBtns = new WrapPanel();
-        var bExport = Ui.Btn("Экспорт", (_, _) => { _codeBox.Text = _s.ToCode(); SetSaveStatus("Код настроек сформирован — скопируйте его.", false); }, "Btn.Secondary", "copy");
+        var bExport = Ui.Btn("Экспорт", (_, _) => { _codeBox.Text = _s.ToCode(); SetSaveStatus("Код настроек сформирован - скопируйте его.", false); }, "Btn.Secondary", "copy");
         var bImport = Ui.Btn("Импорт", (_, _) => ImportCode(), "Btn.Secondary", "download");
         foreach (var b in new[] { bExport, bImport }) { b.Margin = new Thickness(0, 0, 6, 6); codeBtns.Children.Add(b); }
         presets.Children.Add(codeBtns);
@@ -178,7 +178,7 @@ public class CrosshairPage : PageBase
         Grid.SetColumn(_overlaySwitch, 1);
         swRow.Children.Add(_overlaySwitch);
         ctrl.Children.Add(swRow);
-        _overlayStatus = Ui.Sub("Прицел выключен. F8 — включить.");
+        _overlayStatus = Ui.Sub("Прицел выключен. F8 - включить.");
         ctrl.Children.Add(_overlayStatus);
         var hint = Ui.Sub("Глобальная горячая клавиша F8 (RegisterHotKey) работает из любого приложения. Окно оверлея: Topmost, WS_EX_TRANSPARENT + WS_EX_LAYERED, click-through.");
         hint.Margin = new Thickness(0, 8, 0, 0);
@@ -470,9 +470,9 @@ public class CrosshairPage : PageBase
             _overlaySwitch.IsChecked = on;
             Host.Settings.CrosshairEnabled = on;
             Host.SaveSettings();
-            _overlayStatus.Text = on ? "Прицел включён. F8 — выключить." : "Прицел выключен. F8 — включить.";
+            _overlayStatus.Text = on ? "Прицел включён. F8 - выключить." : "Прицел выключен. F8 - включить.";
             _overlayStatus.SetResourceReference(TextBlock.ForegroundProperty, on ? "Brush.Success" : "Brush.Muted");
-            Host.SetStatus(on ? "Оверлей прицела включён (F8 — выключить)" : "Оверлей прицела выключен");
+            Host.SetStatus(on ? "Оверлей прицела включён (F8 - выключить)" : "Оверлей прицела выключен");
         }
         catch (Exception ex)
         {
