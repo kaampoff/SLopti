@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SLopti — безопасный оптимизатор и PvP/PvE-инструментарий для Rust</title>
+    <meta name="description" content="SLopti — безопасный оптимизатор Rust: диагностика железа, тюнинг client.cfg, растяг экрана, конструктор прицела, коды камер, рейд-калькулятор, генетика и параметры запуска Steam. EAC Safe.">
+    <meta name="theme-color" content="#09090B">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ================= HEADER ================= -->
+<header class="site-header">
+    <div class="wrap header-inner">
+        <a class="brand" href="#top" aria-label="SLopti — на главную">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+                <path d="M12 2 L20 5 V11 C20 16 16.5 19.5 12 22 C7.5 19.5 4 16 4 11 V5 Z" stroke="#D95338" stroke-width="1.6" stroke-linejoin="round"/>
+                <path d="M13.2 7 L9 13 H12 L10.8 18 L15 12 H12 Z" fill="#D95338"/>
+            </svg>
+            <span class="brand-name">SLopti</span>
+            <span class="badge badge-accent mono">v1.0.0</span>
+        </a>
+        <nav class="site-nav" aria-label="Навигация по сайту">
+            <a href="#preview">Интерфейс</a>
+            <a href="#features">Модули</a>
+            <a href="#safety">Безопасность</a>
+            <a href="#faq">FAQ</a>
+        </nav>
+        <a class="btn btn-secondary btn-sm" href="https://github.com/kaampoff/SLopti" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" aria-hidden="true"><path d="M9 19 C5 20 5 17 3.5 16.5 M15 21 V17.6 C15 16.6 14.9 16.2 15.4 15.7 C18 15.4 20 14.3 20 10.4 A4.5 4.5 0 0 0 18.8 7.3 A4.2 4.2 0 0 0 18.7 4.6 C18.7 4.6 17.6 4.2 15 6 A11 11 0 0 0 9 6 C6.4 4.2 5.3 4.6 5.3 4.6 A4.2 4.2 0 0 0 5.2 7.3 A4.5 4.5 0 0 0 4 10.4 C4 14.3 6 15.4 8.6 15.7 C9 16.1 9.5 16.6 9.5 17.4 V21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            GitHub
+        </a>
+    </div>
+</header>
+
+<main id="top">
+
+    <!-- ================= HERO ================= -->
+    <section class="hero">
+        <div class="wrap">
+            <div class="hero-badge mono">
+                <span class="dot dot-green"></span> v1.0.0 • EAC Safe
+            </div>
+            <h1>Больше FPS в Rust.<br>Ноль вмешательства в игру.</h1>
+            <p class="hero-lead">
+                SLopti — безопасный оптимизатор и полный набор PvP- и фермерских инструментов для Rust: диагностика железа,
+                тюнинг <span class="mono">client.cfg</span>, растяг экрана, конструктор прицела, коды камер CCTV, рейд-калькулятор,
+                генетика растений и параметры запуска Steam. Приложение не читает и не изменяет память <span class="mono">RustClient.exe</span> —
+                никаких инжектов, хуков и макросов стрельбы.
+            </p>
+            <div class="hero-actions">
+                <a class="btn btn-primary btn-lg" href="https://github.com/kaampoff/SLopti/releases/latest/download/SLopti-Setup.exe">
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" aria-hidden="true"><path d="M12 4 V15 M7.5 10.5 L12 15 L16.5 10.5 M5 19 H19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    Скачать SLopti-Setup.exe
+                </a>
+                <a class="btn btn-secondary btn-lg" href="https://github.com/kaampoff/SLopti" target="_blank" rel="noopener">
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" aria-hidden="true"><path d="M9 19 C5 20 5 17 3.5 16.5 M15 21 V17.6 C15 16.6 14.9 16.2 15.4 15.7 C18 15.4 20 14.3 20 10.4 A4.5 4.5 0 0 0 18.8 7.3 A4.2 4.2 0 0 0 18.7 4.6 C18.7 4.6 17.6 4.2 15 6 A11 11 0 0 0 9 6 C6.4 4.2 5.3 4.6 5.3 4.6 A4.2 4.2 0 0 0 5.2 7.3 A4.5 4.5 0 0 0 4 10.4 C4 14.3 6 15.4 8.6 15.7 C9 16.1 9.5 16.6 9.5 17.4 V21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    Исходный код на GitHub
+                </a>
+            </div>
+            <div class="hero-meta mono">
+                Windows 10/11 x64 · self-contained (не требует .NET) · издатель kaampoff · лицензия MIT
+            </div>
+
+            <div class="stats reveal">
+                <div class="stat"><div class="stat-value mono">9</div><div class="stat-label">модулей в одном окне</div></div>
+                <div class="stat"><div class="stat-value mono">6</div><div class="stat-label">тёмных тем в реальном времени</div></div>
+                <div class="stat"><div class="stat-value mono">0</div><div class="stat-label">обращений к памяти RustClient.exe</div></div>
+                <div class="stat"><div class="stat-value mono">100%</div><div class="stat-label">открытый исходный код на C#</div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= ИНТЕРАКТИВНОЕ ПРЕВЬЮ ================= -->
+    <section class="section" id="preview">
+        <div class="wrap">
+            <div class="section-head reveal">
+                <span class="kicker mono">// 01 · интерфейс</span>
+                <h2>Интерфейс, который можно потрогать</h2>
+                <p>Точная интерактивная HTML/CSS-копия главного окна SLopti. Переключайте вкладки и все 6 тёмных тем прямо на сайте — ещё до скачивания.</p>
+            </div>
+
+            <div class="theme-bar reveal">
+                <span class="theme-bar-label mono">Тема:</span>
+                <div class="theme-chips" id="themeChips" role="group" aria-label="Выбор темы интерфейса">
+                    <button class="theme-chip is-active" data-theme="ObsidianRust" type="button"><span class="swatch" style="background:#D95338"></span>Obsidian Rust</button>
+                    <button class="theme-chip" data-theme="PureOLED" type="button"><span class="swatch" style="background:#F4F4F5"></span>Pure OLED</button>
+                    <button class="theme-chip" data-theme="CarbonEmerald" type="button"><span class="swatch" style="background:#10B981"></span>Carbon Emerald</button>
+                    <button class="theme-chip" data-theme="MidnightCobalt" type="button"><span class="swatch" style="background:#3B82F6"></span>Midnight Cobalt</button>
+                    <button class="theme-chip" data-theme="StealthAmber" type="button"><span class="swatch" style="background:#D97706"></span>Stealth Amber</button>
+                    <button class="theme-chip" data-theme="MonochromeSlate" type="button"><span class="swatch" style="background:#94A3B8"></span>Monochrome Slate</button>
+                </div>
+            </div>
+
+            <!-- Мокап главного окна -->
+            <div class="mockup reveal" id="mockup" data-theme="ObsidianRust">
+                <div class="mk-titlebar">
+                    <div class="mk-brand">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+                            <path d="M12 2 L20 5 V11 C20 16 16.5 19.5 12 22 C7.5 19.5 4 16 4 11 V5 Z" stroke="var(--m-accent)" stroke-width="1.7" stroke-linejoin="round"/>
+                            <path d="M13.2 7 L9 13 H12 L10.8 18 L15 12 H12 Z" fill="var(--m-accent)"/>
+                        </svg>
+                        <span class="mk-brand-name">SLopti</span>
+                        <span class="mk-badge mono">v1.0.0</span>
+                        <span class="mk-badge mk-badge-green mono">EAC SAFE</span>
+                    </div>
+                    <div class="mk-winbtns" aria-hidden="true">
+                        <span><svg viewBox="0 0 24 24" width="14" height="14" fill="none"><path d="M5 12 H19" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+                        <span><svg viewBox="0 0 24 24" width="14" height="14" fill="none"><path d="M5 5 H19 V19 H5 Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span>
+                        <span><svg viewBox="0 0 24 24" width="14" height="14" fill="none"><path d="M6 6 L18 18 M18 6 L6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+                    </div>
+                </div>
+
+                <div class="mk-body">
+                    <aside class="mk-side">
+                        <nav class="mk-nav" id="mkNav" aria-label="Вкладки мокапа">
+                            <button class="mk-nav-item is-active" data-tab="diag" type="button">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M4 18 A8 8 0 0 1 20 18 M12 18 L15.5 12 M12 4 V6 M5.5 8.5 L7 9.7 M18.5 8.5 L17 9.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                <span>Диагностика системы</span>
+                            </button>
+                            <button class="mk-nav-item" data-tab="config" type="button">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M4 7 H11 M15 7 H20 M4 12 H6 M10 12 H20 M4 17 H13 M17 17 H20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="13" cy="7" r="1.6" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="12" r="1.6" stroke="currentColor" stroke-width="1.5"/><circle cx="15" cy="17" r="1.6" stroke="currentColor" stroke-width="1.5"/></svg>
+                                <span>Конфигуратор Rust</span>
+                            </button>
+                            <button class="mk-nav-item" data-tab="stretch" type="button">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M3 5 H21 V16 H3 Z M8 20 H16 M12 16 V20 M8 9 L6 11 L8 13 M16 9 L18 11 L16 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                <span>Растяг экрана</span>
+                            </button>
+                            <button class="mk-nav-item" data-tab="crosshair" type="button">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M12 3 V8 M12 16 V21 M3 12 H8 M16 12 H21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="12" cy="12" r="2" stroke="currentColor" stroke-width="1.5"/></svg>
+                                <span>Прицел</span>
+                            </button>
+                            <button class="mk-nav-item" data-tab="cctv" type="button">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M3 8 H8 L10 5 H14 L16 8 H21 V19 H3 Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.3" stroke="currentColor" stroke-width="1.5"/></svg>
+                                <span>Коды камер</span>
+                            </button>
+                            <button class="mk-nav-item" data-tab="raid" type="button">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.5"/><path d="M12 8 V5 M12 4 L14.5 3 M9.5 6.5 L7 4 M14.5 6.5 L17 4 M7 19 H17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                <span>Калькулятор рейда</span>
+                            </button>
+                            <button class="mk-nav-item" data-tab="genetics" type="button">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M5 19 C5 11 11 5 19 5 C19 13 14 19 5 19 Z M5 19 C8 15 11 12 15 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                <span>Генетика</span>
+                            </button>
+                            <button class="mk-nav-item" data-tab="steam" type="button">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M14 4 L20 10 M13 7 L6 14 C5 15 5 17 6 18 C7 19 9 19 10 18 L17 11 M9 11 L13 15 M19 15 V20 M16.5 17.5 H21.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                <span>Очистка и Steam</span>
+                            </button>
+                        </nav>
+                        <div class="mk-side-bottom">
+                            <label class="mk-side-label mono" for="mkThemeSelect">ТЕМА ОФОРМЛЕНИЯ</label>
+                            <select id="mkThemeSelect" class="mk-select" aria-label="Тема оформления">
+                                <option value="ObsidianRust">Obsidian Rust</option>
+                                <option value="PureOLED">Pure OLED</option>
+                                <option value="CarbonEmerald">Carbon Emerald</option>
+                                <option value="MidnightCobalt">Midnight Cobalt</option>
+                                <option value="StealthAmber">Stealth Amber</option>
+                                <option value="MonochromeSlate">Monochrome Slate</option>
+                            </select>
+                            <div class="mk-accent-row"><span class="mk-accent-dot"></span><span class="mk-accent-hex mono" id="mkAccentHex">#D95338</span><span class="mk-accent-name" id="mkAccentName">Obsidian Rust</span></div>
+                        </div>
+                    </aside>
+
+                    <div class="mk-content" id="mkContent" aria-live="polite"></div>
+                </div>
+
+                <div class="mk-statusbar">
+                    <span class="mk-status-left"><span class="dot dot-green"></span><span id="mkStatus">Готово</span></span>
+                    <span class="mk-status-right mono">SLopti v1.0.0 · kaampoff · EAC Safe</span>
+                </div>
+            </div>
+            <p class="mockup-hint">Это статичная демонстрация интерфейса: данные в мокапе примерные, а реальное приложение считывает ваше железо через WMI.</p>
+        </div>
+    </section>
+
+    <!-- ================= BENTO-СЕТКА МОДУЛЕЙ ================= -->
+    <section class="section" id="features">
+        <div class="wrap">
+            <div class="section-head reveal">
+                <span class="kicker mono">// 02 · модули</span>
+                <h2>Девять модулей — один инструмент</h2>
+                <p>Всё, что нужно для комфортной игры и фермы, собрано в одном лёгком WPF-приложении с единой дизайн-системой.</p>
+            </div>
+
+            <div class="bento">
+                <article class="bento-card reveal span-2">
+                    <div class="bento-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none"><path d="M4 18 A8 8 0 0 1 20 18 M12 18 L15.5 12 M12 4 V6 M5.5 8.5 L7 9.7 M18.5 8.5 L17 9.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                    <h3>Диагностика системы</h3>
+                    <p>WMI-сканер находит узкие места: модель CPU и ядра/потоки, видеокарта и VRAM, проверка подключения монитора к дискретной графике вместо встройки, ОЗУ (слоты и реальная частота, предупреждение при 2133 МГц без XMP), SSD или HDD для Windows, Rust и файла подкачки, активная схема питания, HAGS и аудит параметров запуска Rust в <span class="mono">localconfig.vdf</span> на вредные флаги. Кнопка «Автоисправить под моё железо» применяет оптимальные настройки разом.</p>
+                    <div class="chips"><span class="chip mono">WMI</span><span class="chip mono">powercfg</span><span class="chip mono">localconfig.vdf</span><span class="chip mono">Автоисправление</span></div>
+                </article>
+
+                <article class="bento-card reveal">
+                    <div class="bento-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none"><path d="M4 7 H11 M15 7 H20 M4 12 H6 M10 12 H20 M4 17 H13 M17 17 H20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="13" cy="7" r="1.6" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="12" r="1.6" stroke="currentColor" stroke-width="1.5"/><circle cx="15" cy="17" r="1.6" stroke="currentColor" stroke-width="1.5"/></svg></div>
+                    <h3>Конфигуратор Rust</h3>
+                    <p>Автопоиск папки Rust через реестр Steam и <span class="mono">libraryfolders.vdf</span>, безопасный построчный парсер <span class="mono">ключ "значение"</span>. Три пресета в один клик, тонкая настройка <span class="mono">gc.buffer</span>, <span class="mono">graphics.shadowdistance</span>, <span class="mono">water.quality</span>, <span class="mono">tree.quality</span> и других параметров, PvP-бинды для <span class="mono">keys.cfg</span>. Автобэкап и откат.</p>
+                    <div class="chips"><span class="chip mono">client.cfg</span><span class="chip mono">keys.cfg</span><span class="chip mono">автобэкап</span></div>
+                </article>
+
+                <article class="bento-card reveal">
+                    <div class="bento-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none"><path d="M3 5 H21 V16 H3 Z M8 20 H16 M12 16 V20 M8 9 L6 11 L8 13 M16 9 L18 11 L16 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                    <h3>Растяг экрана (Stretched Res)</h3>
+                    <p>Смена разрешения Windows через <span class="mono">EnumDisplaySettings</span> / <span class="mono">ChangeDisplaySettingsEx</span> без изменения файлов игры. Пресеты 1440×1080, 1280×1024, 1280×960, 1680×1050, 1080×1080 и своё разрешение с валидацией режимов. Возврат нативного разрешения по <span class="mono">Ctrl+Alt+F7</span> и автоматически при закрытии <span class="mono">RustClient.exe</span>.</p>
+                    <div class="chips"><span class="chip mono">WinAPI</span><span class="chip mono">5 пресетов</span><span class="chip mono">Ctrl+Alt+F7</span></div>
+                </article>
+
+                <article class="bento-card reveal">
+                    <div class="bento-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none"><path d="M12 3 V8 M12 16 V21 M3 12 H8 M16 12 H21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="12" cy="12" r="2" stroke="currentColor" stroke-width="1.5"/></svg></div>
+                    <h3>Прицел (Crosshair X Style)</h3>
+                    <p>Конструктор оверлея: крест, Т-образный крест, точка, круг, шеврон и комбо «круг + крест». Длина, толщина, зазор, скругление, центральная точка, чёрная обводка, прозрачность и смещение по X/Y. Интерактивное превью с фонами биомов, неограниченные пресеты, экспорт/импорт в строку-код, глобальная клавиша <span class="mono">F8</span>. Оверлей click-through: <span class="mono">WS_EX_TRANSPARENT + WS_EX_LAYERED</span>.</p>
+                    <div class="chips"><span class="chip mono">click-through</span><span class="chip mono">F8</span><span class="chip mono">пресеты</span></div>
+                </article>
+
+                <article class="bento-card reveal span-2">
+                    <div class="bento-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none"><path d="M3 8 H8 L10 5 H14 L16 8 H21 V19 H3 Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.3" stroke="currentColor" stroke-width="1.5"/></svg></div>
+                    <h3>Коды камер (CCTV Station)</h3>
+                    <p>Полная встроенная база статических кодов для Computer Station: большая и малая нефтевышки, космодром, аэропорт, город бандитов, мирный город, купол и паромный терминал. Поиск по коду и названию точки, фильтр по локации, копирование в буфер обмена в один клик. Отдельная шпаргалка динамических шаблонов подводных лабораторий и ракетной шахты (<span class="mono">LAB****</span>, <span class="mono">SILOEXIT1****</span> и др.) и раздел «Мои камеры» для собственных кодов.</p>
+                    <div class="chips"><span class="chip mono">40+ кодов</span><span class="chip mono">18 шаблонов</span><span class="chip mono">свои камеры</span></div>
+                </article>
+
+                <article class="bento-card reveal">
+                    <div class="bento-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.5"/><path d="M12 8 V5 M12 4 L14.5 3 M9.5 6.5 L7 4 M14.5 6.5 L17 4 M7 19 H17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                    <h3>Калькулятор рейда</h3>
+                    <p>Конструктор целей из нескольких позиций: стена/фундамент/потолок, двери, гаражная и двойная двери, оконная решётка, шкаф (TC), автотурель, высокая внешняя стена — в четырёх материалах. Расчёт C4, ракет, HV-ракет, сачелей, бобовок и разрывных 5.56 плюс сводка ресурсов: сера, порох, уголь, ткань, металл, микросхемы.</p>
+                    <div class="chips"><span class="chip mono">6 типов взрывчатки</span><span class="chip mono">ресурсы</span></div>
+                </article>
+
+                <article class="bento-card reveal">
+                    <div class="bento-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none"><path d="M5 19 C5 11 11 5 19 5 C19 13 14 19 5 19 Z M5 19 C8 15 11 12 15 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                    <h3>Генетика и скрещивание</h3>
+                    <p>Подбор родителей для целей <span class="mono">GGGGGG</span>, <span class="mono">GGGYYY</span> и <span class="mono">GGGGYY</span>. Шесть саженцев по шесть генов (G, Y, H, W, X) с цветовой индикацией, перебор комбинаций из 2–4 родителей вокруг центрального куста с учётом весов: зелёные гены 0.6, красные 1.0. Наглядная схема грядки 3×3.</p>
+                    <div class="chips"><span class="chip mono">2–4 родителя</span><span class="chip mono">схема 3×3</span></div>
+                </article>
+
+                <article class="bento-card reveal">
+                    <div class="bento-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none"><path d="M12 3 V12 M7 6.5 A7.5 7.5 0 1 0 17 6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                    <h3>Система и Сеть</h3>
+                    <p>Восемь твиков: схема «Максимальная производительность», отключение Game Bar / Xbox DVR, HAGS (<span class="mono">HwSchMode = 2</span>), приоритет CPU/IO для <span class="mono">RustClient.exe</span>, отключение акселерации мыши, <span class="mono">Win32PrioritySeparation = 26 (hex)</span>, отключение алгоритма Нейгла и сброс DNS. Авто-экспорт веток реестра в <span class="mono">.reg</span> и откат одной кнопкой.</p>
+                    <div class="chips"><span class="chip mono">.reg-бэкап</span><span class="chip mono">откат</span></div>
+                </article>
+
+                <article class="bento-card reveal span-2">
+                    <div class="bento-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none"><path d="M14 4 L20 10 M13 7 L6 14 C5 15 5 17 6 18 C7 19 9 19 10 18 L17 11 M9 11 L13 15 M19 15 V20 M16.5 17.5 H21.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                    <h3>Параметры запуска Steam и очистка</h3>
+                    <p>Генератор строки запуска под ваше железо: число физических ядер, логических потоков и объём ОЗУ определяют <span class="mono">-cpuCount</span>, <span class="mono">-exThreads</span> и <span class="mono">gc.buffer</span> (1024 для ≤8 ГБ, 2048 для 16 ГБ, 4096 для ≥32 ГБ). Пример: <span class="mono">-high -cpuCount=6 -exThreads=12 -gc.buffer 2048 -nolog</span>. Пояснение каждого флага, копирование в буфер и безопасная запись в <span class="mono">localconfig.vdf</span> с проверкой, что Steam закрыт, и резервной копией <span class="mono">localconfig.vdf.backup</span>. Рядом — очистка кэша шейдеров DirectX, NVIDIA/AMD кэша, <span class="mono">%temp%</span> и логов крашей Rust с подсчётом освобождённых МБ.</p>
+                    <div class="chips"><span class="chip mono">localconfig.vdf</span><span class="chip mono">localconfig.vdf.backup</span><span class="chip mono">очистка кэшей</span></div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= БЕЗОПАСНОСТЬ ================= -->
+    <section class="section" id="safety">
+        <div class="wrap">
+            <div class="section-head reveal">
+                <span class="kicker mono">// 03 · безопасность</span>
+                <h2>Почему SLopti безопасен для EAC</h2>
+                <p>Каждый модуль работает только со средствами Windows и пользовательскими файлами настроек. Ниже — что именно SLopti делает и чего не делает никогда.</p>
+            </div>
+
+            <div class="safety-grid">
+                <article class="safety-card reveal">
+                    <div class="safety-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none"><path d="M12 3 L20 6 V12 C20 17 16 20 12 21.5 C8 20 4 17 4 12 V6 Z M9 12 L11.2 14.2 L15.2 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                    <h3>Ноль доступа к памяти игры</h3>
+                    <p>Никаких <span class="mono">ReadProcessMemory</span>, <span class="mono">WriteProcessMemory</span>, DLL-инжектов и хуков DirectX. SLopti не подключается к процессу <span class="mono">RustClient.exe</span> и не открывает его дескриптор.</p>
+                </article>
+                <article class="safety-card reveal">
+                    <div class="safety-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none"><path d="M3 6 H10 L12 8 H21 V19 H3 Z M8 14 L11 17 L16 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                    <h3>Файлы игры не изменяются</h3>
+                    <p>Папки <span class="mono">RustClient_Data</span>, <span class="mono">Bundles</span> и <span class="mono">EasyAntiCheat</span> не трогаются. Редактируются только пользовательские <span class="mono">client.cfg</span> / <span class="mono">keys.cfg</span> и <span class="mono">localconfig.vdf</span> — с автоматическим бэкапом перед каждой записью.</p>
+                </article>
+                <article class="safety-card reveal">
+                    <div class="safety-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.5"/><path d="M6 6 L18 18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+                    <h3>Никаких макросов стрельбы</h3>
+                    <p>Программа не содержит no-recoil, авторытья, автоприцела и автоматизации движения. Прицел — статичная графика на отдельном окне Windows, которое не получает ввод игры.</p>
+                </article>
+                <article class="safety-card reveal">
+                    <div class="safety-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none"><rect x="3" y="5" width="18" height="12" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M8 20 H16 M12 17 V20 M9 11 H15 M12 8.5 V13.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+                    <h3>Прицел — обычное окно поверх всех</h3>
+                    <p>Оверлей — прозрачное WPF-окно с <span class="mono">Topmost</span>, <span class="mono">WS_EX_TRANSPARENT</span> и <span class="mono">WS_EX_LAYERED</span> (click-through). Оно не взаимодействует с окном и процессом Rust.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= FAQ ================= -->
+    <section class="section" id="faq">
+        <div class="wrap">
+            <div class="section-head reveal">
+                <span class="kicker mono">// 04 · вопросы</span>
+                <h2>Безопасность и FAQ</h2>
+            </div>
+
+            <div class="faq reveal">
+                <details open>
+                    <summary>SLopti — это чит?</summary>
+                    <p>Нет. SLopti — системная утилита: она читает характеристики ПК через WMI, меняет настройки Windows (разрешение экрана, реестр, схему питания), редактирует пользовательские конфиги Rust и показывает справочную информацию (коды камер, таблицы рейдов, генетика). Ни один модуль не читает и не изменяет память <span class="mono">RustClient.exe</span> и не автоматизирует игровые действия.</p>
+                </details>
+                <details>
+                    <summary>Забанят ли аккаунт за использование SLopti?</summary>
+                    <p>Easy Anti-Cheat контролирует целостность игры и её процессов. SLopti не внедряется в игру, не меняет игровые файлы и не эмулирует ввод — это обычный набор настроек Windows и конфигов, доступных вручную. Оверлей прицела рисуется отдельным окном Windows, как многие легальные оверлеи и мониторинги. При этом SLopti не даёт никаких гарантий и не является официальным продуктом Facepunch.</p>
+                </details>
+                <details>
+                    <summary>Почему установщик весит около 126 МБ?</summary>
+                    <p>Приложение публикуется как self-contained single-file: внутрь встроен рантайм .NET 8 (WPF, win-x64), поэтому на целевом ПК не нужно ничего доустанавливать. Запуск — один файл <span class="mono">SLopti.exe</span>, который установщик распаковывает в выбранную папку.</p>
+                </details>
+                <details>
+                    <summary>Как удалить SLopti?</summary>
+                    <p>Штатно: «Параметры → Приложения → SLopti → Удалить» — установщик регистрирует программу в списке установленных приложений Windows с издателем kaampoff. Альтернатива — запустить <span class="mono">SLopti.exe --uninstall</span>. Удаляются программа, ярлык на рабочем столе, параметры и запись реестра.</p>
+                </details>
+                <details>
+                    <summary>Какие значения используются в рейд-калькуляторе?</summary>
+                    <p>Прочность целей и стоимость взрывчатки соответствуют актуальной на момент релиза таблице Rust. После крупных патчей значения могут меняться — проверяйте калькулятор на актуальность.</p>
+                </details>
+                <details>
+                    <summary>Где исходный код и как сообщить об ошибке?</summary>
+                    <p>Исходники опубликованы под лицензией MIT: <a href="https://github.com/kaampoff/SLopti" target="_blank" rel="noopener">github.com/kaampoff/SLopti</a>. Там же можно создать Issue с описанием проблемы.</p>
+                </details>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= СКАЧАТЬ ================= -->
+    <section class="section section-cta">
+        <div class="wrap">
+            <div class="cta-box reveal">
+                <div>
+                    <h2>Готовы поднять FPS в Rust?</h2>
+                    <p>Скачайте установщик, выберите папку и тему — и запустите диагностику железа через минуту.</p>
+                </div>
+                <div class="cta-actions">
+                    <a class="btn btn-primary btn-lg" href="https://github.com/kaampoff/SLopti/releases/latest/download/SLopti-Setup.exe">
+                        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" aria-hidden="true"><path d="M12 4 V15 M7.5 10.5 L12 15 L16.5 10.5 M5 19 H19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        Скачать SLopti-Setup.exe
+                    </a>
+                    <a class="btn btn-secondary btn-lg" href="https://github.com/kaampoff/SLopti" target="_blank" rel="noopener">Репозиторий на GitHub</a>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer class="site-footer">
+    <div class="wrap footer-inner">
+        <div class="footer-brand">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+                <path d="M12 2 L20 5 V11 C20 16 16.5 19.5 12 22 C7.5 19.5 4 16 4 11 V5 Z" stroke="#D95338" stroke-width="1.6" stroke-linejoin="round"/>
+                <path d="M13.2 7 L9 13 H12 L10.8 18 L15 12 H12 Z" fill="#D95338"/>
+            </svg>
+            <span class="mono">SLopti v1.0.0</span>
+            <span class="footer-muted">© 2026 kaampoff · MIT License</span>
+        </div>
+        <div class="footer-links">
+            <a href="https://github.com/kaampoff/SLopti" target="_blank" rel="noopener">GitHub</a>
+            <a href="https://github.com/kaampoff/SLopti/releases" target="_blank" rel="noopener">Релизы</a>
+            <a href="#preview">Интерфейс</a>
+            <a href="#faq">FAQ</a>
+        </div>
+    </div>
+    <div class="wrap footer-note">
+        SLopti не является официальным продуктом Facepunch Studios или Steam. Rust — товарный знак Facepunch Studios LTD. Приложение не читает память игры и не изменяет игровые файлы.
+    </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
