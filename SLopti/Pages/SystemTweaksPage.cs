@@ -14,7 +14,7 @@ public class SystemTweaksPage : PageBase
 {
     private readonly List<TweaksService.TweakInfo> _all;
     private readonly StackPanel _tweaksPanel = new();
-    private readonly List<(TweaksService.TweakInfo tweak, Border badgeHolder, Button button)> _rows = new();
+    private readonly List<(TweaksService.TweakInfo tweak, Border badgeHolder, Button button, TextBlock nowText)> _rows = new();
     private readonly TextBlock _backupText;
     private readonly TextBlock _lastResult;
     private readonly StackPanel _adminBody = new();
@@ -258,6 +258,17 @@ public class SystemTweaksPage : PageBase
         attention.Opacity = 0.78;
         left.Children.Add(attention);
 
+        // Превью «Сейчас -> После применения» (как в RustTweaker: пример до и после смены твика)
+        var preview = new StackPanel { Margin = new Thickness(0, 8, 0, 0) };
+        var nowText = Ui.Mono("Сейчас: вычисляется…", 11, "Brush.Muted");
+        nowText.TextWrapping = TextWrapping.Wrap;
+        preview.Children.Add(nowText);
+        var afterText = Ui.Mono("После применения: " + (string.IsNullOrEmpty(t.AfterValue) ? "по описанию твика" : t.AfterValue), 11, "Brush.Accent");
+        afterText.TextWrapping = TextWrapping.Wrap;
+        afterText.Margin = new Thickness(0, 2, 0, 0);
+        preview.Children.Add(afterText);
+        left.Children.Add(preview);
+
         var badgeHolder = new Border { Margin = new Thickness(0, 8, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
         left.Children.Add(badgeHolder);
 
@@ -273,7 +284,7 @@ public class SystemTweaksPage : PageBase
 
         var card = Ui.Card(body, 14);
         card.Margin = new Thickness(0, 0, 0, 10);
-        _rows.Add((t, badgeHolder, btn));
+        _rows.Add((t, badgeHolder, btn, nowText));
         return card;
     }
 
@@ -340,7 +351,7 @@ public class SystemTweaksPage : PageBase
     // ==================== Твики ====================
     private void RefreshStates()
     {
-        foreach (var (tweak, badgeHolder, button) in _rows)
+        foreach (var (tweak, badgeHolder, button, nowText) in _rows)
         {
             bool applied = false;
             try { applied = tweak.IsApplied(); } catch { }
@@ -351,6 +362,12 @@ public class SystemTweaksPage : PageBase
                     : Ui.Badge("НЕ ПРИМЕНЕНО", "Brush.Muted", "Brush.Hover");
             button.Content = applied ? "Применить снова" : "Применить";
             button.Style = Ui.SysStyle(applied ? "Btn.Secondary" : "Btn.Primary");
+
+            string cur = "";
+            try { cur = tweak.CurrentValue?.Invoke() ?? ""; } catch { }
+            if (string.IsNullOrEmpty(cur)) cur = "не определено";
+            nowText.Text = "Сейчас: " + cur;
+            nowText.SetResourceReference(TextBlock.ForegroundProperty, applied ? "Brush.Success" : "Brush.Muted");
         }
     }
 

@@ -357,17 +357,19 @@ mesh.quality "100"</pre>
     }
 
     function panelTweaks() {
-        const row = (riskClass, riskText, title, what, attention, applied) => `
+        const row = (riskClass, riskText, title, what, attention, nowVal, afterVal, applied) => `
             <div class="mk-card" style="margin-bottom:10px;">
                 <div class="mk-tweak-head"><span class="mk-row-title">${title}</span><span class="mk-badge-status ${riskClass}">${riskText}</span></div>
                 <div class="mk-row-detail">${what}</div>
                 <div class="mk-row-detail" style="opacity:.78">${attention}</div>
+                <div class="mk-mono" style="font-size:11px;color:var(--m-muted);margin-top:8px;">Сейчас: ${nowVal}</div>
+                <div class="mk-mono" style="font-size:11px;color:var(--m-accent);margin-top:2px;">После применения: ${afterVal}</div>
                 <div class="mk-tweak-foot"><span class="mk-badge-status ${applied ? 'mk-st-ok' : 'mk-st-info'}">${applied ? 'ПРИМЕНЕНО' : 'НЕ ПРИМЕНЕНО'}</span><span class="mk-btn ${applied ? '' : 'mk-btn-primary'}">Применить</span></div>
             </div>`;
 
         return `
         <div class="mk-h1">Система и Сеть</div>
-        <div class="mk-sub">34 твика с уровнями риска: Безопасно, Умеренно, Опасно. У каждого - что делает и какой побочный эффект. Перед опасным твиком появляется окно подтверждения и создаётся .reg-бэкап.</div>
+        <div class="mk-sub">34 твика с уровнями риска: Безопасно, Умеренно, Опасно. У каждого - что делает, побочный эффект и пример «Сейчас -> После применения». Перед опасным твиком появляется окно подтверждения и создаётся .reg-бэкап.</div>
         <div class="mk-chips" style="margin-bottom:8px;">
             <span class="mk-chip is-active">Все (34)</span>
             <span class="mk-chip">Только безопасные (15)</span>
@@ -384,10 +386,10 @@ mesh.quality "100"</pre>
             <div class="mk-opt-row"><span class="mk-opt"><span class="mk-toggle"></span>Автоочистка при занятой ОЗУ более 80%</span></div>
             <div class="mk-note">Очистка Standby List убирает из памяти кэш файлов, который Windows держит «на всякий случай». Освобождает ОЗУ без перезагрузки и убирает фризы на 16 ГБ памяти.</div>
         </div>
-        ${row('mk-st-ok', 'БЕЗОПАСНО', 'Схема питания «Максимальная производительность»', 'Что делает: процессор не сбрасывает частоту в играх и фоновых задачах, FPS ровнее.', 'Побочный эффект: чуть выше энергопотребление и нагрев в простое.', true)}
-        ${row('mk-st-warn', 'УМЕРЕННО', 'Отключение парковки ядер CPU (Core Parking = 100%)', 'Что делает: запрещает Windows усыплять часть ядер в простое, FPS стабильнее в динамичных сценах.', 'Внимание: выше нагрев и энергопотребление в простое, ноутбуки быстрее разряжаются.', false)}
-        ${row('mk-st-warn', 'УМЕРЕННО', 'Отключение сжатия памяти (Disable-MMAgent -mc)', 'Что делает: меньше нагрузки на CPU во время игры, меньше микрофризов.', 'Внимание: при 16 ГБ ОЗУ и меньше система раньше начнёт использовать файл подкачки на SSD.', false)}
-        ${row('mk-st-crit', 'ОПАСНО / ДЛЯ ПРОДВИНУТЫХ', 'Отключение митигаций Spectre / Meltdown', 'Что делает: даёт заметный прирост FPS на старых Intel (например, i3-10100F).', 'Внимание: снижает защиту системы от уязвимостей CPU. Перед применением - окно подтверждения и .reg-бэкап.', false)}
+        ${row('mk-st-ok', 'БЕЗОПАСНО', 'Схема питания «Максимальная производительность»', 'Что делает: процессор не сбрасывает частоту в играх и фоновых задачах, FPS ровнее.', 'Побочный эффект: чуть выше энергопотребление и нагрев в простое.', 'схема «Высокая производительность»', 'схема «Максимальная производительность»', true)}
+        ${row('mk-st-warn', 'УМЕРЕННО', 'Отключение парковки ядер CPU (Core Parking = 100%)', 'Что делает: запрещает Windows усыплять часть ядер в простое, FPS стабильнее в динамичных сценах.', 'Внимание: выше нагрев и энергопотребление в простое, ноутбуки быстрее разряжаются.', 'Core Parking = не задано (по умолчанию)', 'Core Parking = 100% (все ядра активны)', false)}
+        ${row('mk-st-warn', 'УМЕРЕННО', 'Отключение сжатия памяти (Disable-MMAgent -mc)', 'Что делает: меньше нагрузки на CPU во время игры, меньше микрофризов.', 'Внимание: при 16 ГБ ОЗУ и меньше система раньше начнёт использовать файл подкачки на SSD.', 'сжатие памяти: включено', 'сжатие памяти отключено', false)}
+        ${row('mk-st-crit', 'ОПАСНО / ДЛЯ ПРОДВИНУТЫХ', 'Отключение митигаций Spectre / Meltdown', 'Что делает: даёт заметный прирост FPS на старых Intel (например, i3-10100F).', 'Внимание: снижает защиту системы от уязвимостей CPU. Перед применением - окно подтверждения и .reg-бэкап.', 'Override = 0, Mask = 0', 'Override = 3, OverrideMask = 3 (митигации отключены)', false)}
         <div class="mk-note">Показаны 4 из 34 твиков. Полный список в приложении: Процессор и питание, Видеокарта и инпут-лаг, Оперативная память, Службы и телеметрия, Сеть, Интерфейс Windows.</div>`;
     }
 
@@ -426,7 +428,7 @@ mesh.quality "100"</pre>
             </div>
             <div class="mk-card" style="margin-bottom:0;grid-column: span 2;">
                 <div class="mk-card-title">Откат и безопасность</div>
-                <div class="mk-kv"><span>Вернуть нативное разрешение</span><span>Ctrl+Alt+F7</span></div>
+                <div class="mk-kv"><span>Вернуть нативное разрешение (горячая клавиша изменяется)</span><span>Ctrl+Alt+F7</span></div>
                 <div class="mk-kv"><span>Авто-возврат при закрытии RustClient.exe</span><span>включено</span></div>
             </div>
         </div>`;
@@ -455,12 +457,12 @@ mesh.quality "100"</pre>
                 <div class="mk-card">
                     <div class="mk-card-title">Превью · фон «Яркое небо»</div>
                     <div class="mk-preview">${previewSvg()}</div>
-                    <div class="mk-note">Превью: прицел в центре с учётом смещения. Глобальная горячая клавиша F8 включает и выключает оверлей.</div>
+                    <div class="mk-note">Превью: прицел в центре с учётом смещения. Глобальная горячая клавиша F8 включает и выключает оверлей (комбинацию можно изменить на вкладке «Прицел»).</div>
                 </div>
                 <div class="mk-card" style="margin-bottom:0;">
                     <div class="mk-kv"><span>Экспорт настроек</span><span>SLX1;t=cross;l=8;th=2;g=4…</span></div>
                     <div class="mk-kv"><span>Пресеты</span><span>неограниченно</span></div>
-                    <div class="mk-kv"><span>Горячая клавиша</span><span>F8</span></div>
+                    <div class="mk-kv"><span>Горячая клавиша (изменяется)</span><span>F8</span></div>
                 </div>
             </div>
         </div>`;

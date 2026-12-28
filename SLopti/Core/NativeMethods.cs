@@ -181,4 +181,43 @@ public static class NativeMethods
 
     [DllImport("kernel32.dll", SetLastError = true)]
     public static extern bool CloseHandle(IntPtr hObject);
+
+    // ---------- Определение типа накопителя (SSD/HDD) через IOCTL ----------
+    public const uint IOCTL_STORAGE_QUERY_PROPERTY = 0x002D1400;
+    public const uint FILE_SHARE_READ_WRITE = 0x3;
+    public const uint OPEN_EXISTING = 3;
+
+    [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+    public static extern IntPtr CreateFileW(string fileName, uint desiredAccess, uint shareMode, IntPtr securityAttributes, uint creationDisposition, uint flagsAndAttributes, IntPtr templateFile);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    public static extern bool DeviceIoControl(IntPtr device, uint ioControlCode, byte[] inBuffer, int inBufferSize, byte[] outBuffer, int outBufferSize, out int bytesReturned, IntPtr overlapped);
+
+    /// <summary>Возвращает true для SSD, false для HDD, null если определить не удалось. Работает без прав администратора.</summary>
+    public static bool? IsDriveSsd(string driveLetterWithColon)
+    {
+        IntPtr h = IntPtr.Zero;
+        try
+        {
+            string path = @"\\.\" + driveLetterWithColon.TrimEnd('\\');
+            h = CreateFileW(path, 0, FILE_SHARE_READ_WRITE, IntPtr.Zero, OPEN_EXISTING, 0, IntPtr.Zero);
+            if (h == new IntPtr(-1)) return null;
+
+            // STORAGE_PROPERTY_QUERY: PropertyId = StorageDeviceSeekPenaltyProperty (7), QueryType = PropertyStandardQuery (0), 12 байт
+            byte[] inBuf = new byte[12];
+            BitConverter.GetBytes(7u).CopyTo(inBuf, 0);
+            byte[] outBuf = new byte[16];
+            if (!DeviceIoControl(h, IOCTL_STORAGE_QUERY_PROPERTY, inBuf, 12, outBuf, 16, out int returned, IntPtr.Zero)) return null;
+            if (returned < 9) return null;
+            return outBuf[8] == 0; // IncursSeekPenalty: 0 = SSD, 1 = HDD
+        }
+        catch
+        {
+            return null;
+        }
+        finally
+        {
+            if (h != IntPtr.Zero && h != new IntPtr(-1)) CloseHandle(h);
+        }
+    }
 }

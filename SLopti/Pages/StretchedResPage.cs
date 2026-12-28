@@ -16,6 +16,7 @@ public class StretchedResPage : PageBase
     private readonly TextBox _hBox;
     private readonly TextBox _hzBox;
     private readonly CheckBox _autoCheck;
+    private readonly Border _restoreHotkeyBadge;
 
     private static readonly (int w, int h, string tag)[] Presets =
     {
@@ -96,11 +97,20 @@ public class StretchedResPage : PageBase
 
         // ---- Откат ----
         var safetyBody = new StackPanel();
-        var restoreRow = Ui.HStack(10);
+        var restoreRow = new WrapPanel();
         var restoreBtn = Ui.Btn("Вернуть нативное разрешение", (_, _) => RestoreNative(), "Btn.Secondary", "refresh");
+        restoreBtn.Margin = new Thickness(0, 0, 10, 6);
         restoreRow.Children.Add(restoreBtn);
-        restoreRow.Children.Add(Ui.Badge("Ctrl+Alt+F7", "Brush.Accent", "Brush.AccentSoft", mono: true));
-        restoreRow.Children.Add(Ui.Text("- горячая клавиша мгновенного возврата", 12, "Brush.Muted"));
+        _restoreHotkeyBadge = Ui.Badge(Host.RestoreHotkeyText, "Brush.Accent", "Brush.AccentSoft", mono: true);
+        _restoreHotkeyBadge.Margin = new Thickness(0, 0, 8, 6);
+        restoreRow.Children.Add(_restoreHotkeyBadge);
+        var restoreHint = Ui.Text("- горячая клавиша мгновенного возврата", 12, "Brush.Muted");
+        restoreHint.Margin = new Thickness(0, 0, 8, 6);
+        restoreHint.VerticalAlignment = VerticalAlignment.Center;
+        restoreRow.Children.Add(restoreHint);
+        var changeHotkeyBtn = Ui.Btn("Изменить", (_, _) => ChangeRestoreHotkey(), "Btn.Secondary", "keyboard");
+        changeHotkeyBtn.Margin = new Thickness(0, 0, 0, 6);
+        restoreRow.Children.Add(changeHotkeyBtn);
         safetyBody.Children.Add(restoreRow);
 
         _autoCheck = Ui.Check("Автоматически возвращать родное разрешение при закрытии RustClient.exe");
@@ -126,6 +136,20 @@ public class StretchedResPage : PageBase
     {
         EnsureNative();
         RefreshCurrent();
+        RefreshHotkeyBadge();
+    }
+
+    private void ChangeRestoreHotkey()
+    {
+        Host.BeginHotkeyCapture((mods, vk) =>
+        {
+            if (Host.TrySetHotkey(false, mods, vk)) RefreshHotkeyBadge();
+        });
+    }
+
+    private void RefreshHotkeyBadge()
+    {
+        if (_restoreHotkeyBadge?.Child is TextBlock tb) tb.Text = Host.RestoreHotkeyText;
     }
 
     private void EnsureNative()

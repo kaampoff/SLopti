@@ -14,9 +14,10 @@
     <Company>kaampoff</Company>
     <Authors>kaampoff</Authors>
     <Product>SLopti Setup</Product>
-    <Description>Установщик SLopti — безопасного оптимизатора Rust</Description>
+    <Description>Установщик SLopti - безопасного оптимизатора Rust</Description>
     <Copyright>© kaampoff</Copyright>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Resources\SLopti.ico</ApplicationIcon>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
 
@@ -24,6 +25,7 @@
     <EmbeddedResource Include="Resources\SLopti.exe" Condition="Exists('Resources\SLopti.exe')">
       <LogicalName>SLopti.exe</LogicalName>
     </EmbeddedResource>
+    <Resource Include="Resources\SLopti.ico" />
   </ItemGroup>
 
 </Project>

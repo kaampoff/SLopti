@@ -20,6 +20,11 @@ public class AppSettings
     public string RustPath { get; set; } = "";
     public bool RamAutoClean { get; set; }
     public List<CustomBindEntry> CustomBinds { get; set; } = new();
+    // Глобальные горячие клавиши: модификаторы (Win32 MOD_ALT=1, MOD_CONTROL=2, MOD_SHIFT=4, MOD_WIN=8) и виртуальный код клавиши
+    public int HotkeyOverlayMods { get; set; } = 0;
+    public int HotkeyOverlayKey { get; set; } = 0x77;     // F8
+    public int HotkeyRestoreMods { get; set; } = 3;      // Ctrl+Alt
+    public int HotkeyRestoreKey { get; set; } = 0x76;    // F7
 }
 
 public class CustomBindEntry

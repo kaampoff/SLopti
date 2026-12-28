@@ -168,17 +168,33 @@ public class DiagnosticsPage : PageBase
             var sb = new System.Text.StringBuilder();
             foreach (var d in r.Disks)
             {
-                string type = d.IsSsd ? "SSD" : d.Type == "HDD" ? "HDD" : d.Type == "???" ? "тип неизвестен" : d.Type;
-                sb.AppendLine($"{d.Letter} - {type}");
+                string type = d.IsKnown ? (d.IsSsd ? "SSD" : "HDD") : "тип не определён";
+                string model = string.IsNullOrWhiteSpace(d.Model) ? "" : " · " + d.Model;
+                double gb = d.SizeBytes / 1024.0 / 1024.0 / 1024.0;
+                sb.AppendLine($"{d.Letter} - {type}{model} ({gb:0.#} ГБ)");
             }
             if (r.Disks.Count == 0) sb.AppendLine("Накопители не определены.");
-            sb.Append($"Windows: {(r.WindowsOnSsd ? "SSD" : "не SSD")} · Файл подкачки: {(r.PagefileOnSsd ? "SSD" : "не SSD")}");
-            if (!string.IsNullOrEmpty(r.RustPath)) sb.Append($" · Rust: {(r.RustOnSsd ? "SSD" : "не SSD")}");
+
+            static string DiskWord(string drive, bool known, bool ssd) => $"{drive} {(known ? (ssd ? "SSD" : "HDD") : "тип не определён")}";
+            var parts = new List<string>();
+            if (!string.IsNullOrEmpty(r.WindowsDrive)) parts.Add("Windows на " + DiskWord(r.WindowsDrive, r.WindowsDiskKnown, r.WindowsOnSsd));
+            if (!string.IsNullOrEmpty(r.PagefileDrive)) parts.Add("Файл подкачки на " + DiskWord(r.PagefileDrive, r.PagefileDiskKnown, r.PagefileOnSsd));
+            if (!string.IsNullOrEmpty(r.RustDrive)) parts.Add("Rust на " + DiskWord(r.RustDrive, r.RustDiskKnown, r.RustOnSsd));
+            sb.Append(string.Join(" · ", parts));
+
             StatusKind kind = StatusKind.Ok;
             string advice = "";
-            if (!r.WindowsOnSsd) { kind = StatusKind.Critical; advice = "\nWindows установлен не на SSD - это главный источник фризов."; }
-            else if (!string.IsNullOrEmpty(r.RustPath) && !r.RustOnSsd) { kind = StatusKind.Warn; advice = "\nRust установлен на HDD - перенесите игру на SSD."; }
-            else if (!string.IsNullOrEmpty(r.RustPath) && !r.PagefileOnSsd) { kind = StatusKind.Warn; advice = "\nФайл подкачки на HDD - перенесите на SSD."; }
+            if (r.WindowsDiskKnown)
+            {
+                if (!r.WindowsOnSsd) { kind = StatusKind.Critical; advice = "\nWindows установлен на HDD - это главный источник фризов."; }
+                else if (!string.IsNullOrEmpty(r.RustDrive) && r.RustDiskKnown && !r.RustOnSsd) { kind = StatusKind.Warn; advice = "\nRust установлен на HDD - перенесите игру на SSD."; }
+                else if (r.PagefileDiskKnown && !r.PagefileOnSsd) { kind = StatusKind.Warn; advice = "\nФайл подкачки на HDD - перенесите его на SSD."; }
+            }
+            else
+            {
+                kind = StatusKind.Warn;
+                advice = "\nНе удалось определить тип системного накопителя (SSD/HDD). Это не ошибка системы - проверьте тип диска в «Диспетчере задач -> Производительность».";
+            }
             Row(kind, "Накопители", sb.ToString() + advice);
         }
 

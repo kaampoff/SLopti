@@ -20,8 +20,9 @@ public static class HardwareService
     {
         public string Letter = "";
         public string Model = "";
-        public string Type = "???"; // SSD / HDD
+        public string Type = "???"; // SSD / HDD / ???
         public bool IsSsd;
+        public bool IsKnown;
         public long SizeBytes;
     }
 
@@ -53,6 +54,12 @@ public static class HardwareService
         public bool WindowsOnSsd;
         public bool PagefileOnSsd;
         public bool RustOnSsd;
+        public string WindowsDrive = "";
+        public string PagefileDrive = "";
+        public string RustDrive = "";
+        public bool WindowsDiskKnown;
+        public bool PagefileDiskKnown;
+        public bool RustDiskKnown;
     }
 
     public static Report Scan()
@@ -61,7 +68,6 @@ public static class HardwareService
         try { ScanCpu(r); } catch { }
         try { ScanGpu(r); } catch { }
         try { ScanRam(r); } catch { }
-        try { ScanDisks(r); } catch { }
         try { r.PowerSchemeGuid = GetActiveSchemeGuid(); } catch { }
         try { r.PowerSchemeName = SchemeName(r.PowerSchemeGuid); } catch { }
         r.PowerIsHighPerformance = r.PowerSchemeGuid == "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c"
@@ -76,6 +82,7 @@ public static class HardwareService
             r.LaunchOptionIssues = LaunchOptionsService.Audit(r.LaunchOptions);
         }
         catch { }
+        try { ScanDisks(r); } catch { }
         return r;
     }
 
@@ -183,47 +190,66 @@ public static class HardwareService
 
     private static void ScanDisks(Report r)
     {
-        var letterToDisk = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        try
+        // Модель и индекс физического диска для каждой буквы через WMI-ассоциации
+        var letterToModel = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var letterToIndex = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        foreach (var drive in DriveInfo.GetDrives().Where(d => d.IsReady && d.DriveType == DriveType.Fixed))
         {
-            // Маппинг: буква диска -> номер диска
-            using var searcher = new ManagementObjectSearcher("SELECT Name, Index FROM Win32_DiskDrive");
-            foreach (ManagementObject disk in searcher.Get())
+            var letter = drive.Name.TrimEnd('\\');
+            try
             {
-                var d = disk.GetRelated("Win32_DiskPartition");
-                foreach (ManagementObject part in d)
+                var q1 = new ObjectQuery($"ASSOCIATORS OF {{Win32_LogicalDisk.DeviceID='{letter}'}} WHERE AssocClass=Win32_LogicalDiskToPartition");
+                using var s1 = new ManagementObjectSearcher(q1);
+                foreach (ManagementObject part in s1.Get())
                 {
-                    var ldisks = part.GetRelated("Win32_LogicalDisk");
-                    foreach (ManagementObject ld in ldisks)
+                    var partId = part["DeviceID"]?.ToString();
+                    if (string.IsNullOrEmpty(partId)) continue;
+                    var q2 = new ObjectQuery($"ASSOCIATORS OF {{Win32_DiskPartition.DeviceID='{partId}'}} WHERE AssocClass=Win32_DiskDriveToDiskPartition");
+                    using var s2 = new ManagementObjectSearcher(q2);
+                    foreach (ManagementObject drv in s2.Get())
                     {
-                        var letter = ld["DeviceID"]?.ToString();
-                        var index = disk["Index"]?.ToString();
-                        if (!string.IsNullOrEmpty(letter) && !string.IsNullOrEmpty(index))
-                            letterToDisk[letter] = index;
+                        var model = drv["Model"]?.ToString()?.Trim();
+                        if (!string.IsNullOrEmpty(model)) letterToModel[letter] = model;
+                        if (int.TryParse(drv["Index"]?.ToString(), out int idx)) letterToIndex[letter] = idx;
+                        break;
                     }
+                    break;
                 }
             }
+            catch { }
         }
-        catch { }
 
-        var diskTypes = new Dictionary<string, (string Type, bool IsSsd)>(StringComparer.OrdinalIgnoreCase);
-        try
+        // Тип накопителя: IOCTL StorageDeviceSeekPenaltyProperty работает без прав администратора
+        // (запрос MSFT_PhysicalDisk через System.Management в .NET 8 падает с ошибкой параметра)
+        foreach (var drive in DriveInfo.GetDrives().Where(d => d.IsReady && d.DriveType == DriveType.Fixed))
         {
-            using var m = new ManagementObjectSearcher("SELECT DeviceId, FriendlyName, MediaType, Size FROM MSFT_PhysicalDisk", "root\\Microsoft\\Windows\\Storage");
-            foreach (ManagementObject o in m.Get())
+            var letter = drive.Name.TrimEnd('\\');
+            bool? ssd = NativeMethods.IsDriveSsd(letter);
+            if (ssd == null && letterToIndex.TryGetValue(letter, out int physIndex))
+                ssd = NativeMethods.IsDriveSsd("PhysicalDrive" + physIndex);
+            string type = ssd == true ? "SSD" : ssd == false ? "HDD" : "???";
+            r.Disks.Add(new DiskInfo
             {
-                var id = o["DeviceId"]?.ToString();
-                var media = Convert.ToInt32(o["MediaType"] ?? 0);
-                string type = media == 4 || media == 5 ? "SSD" : media == 3 ? "HDD" : "???";
-                diskTypes[id] = (type, media == 4);
-            }
+                Letter = letter,
+                Model = letterToModel.GetValueOrDefault(letter, ""),
+                Type = type,
+                IsSsd = ssd == true,
+                IsKnown = ssd != null,
+                SizeBytes = drive.TotalSize
+            });
         }
-        catch { }
 
-        // Список дисков по буквам
-        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        var windowsDrive = Path.GetPathRoot(Environment.SystemDirectory);
-        var pagefileDrive = "C:";
+        DiskInfo Find(string letter) => string.IsNullOrEmpty(letter)
+            ? null
+            : r.Disks.FirstOrDefault(x => string.Equals(x.Letter, letter, StringComparison.OrdinalIgnoreCase));
+
+        var windowsDrive = (Path.GetPathRoot(Environment.SystemDirectory) ?? "C:\\").TrimEnd('\\');
+        r.WindowsDrive = windowsDrive;
+        var wd = Find(windowsDrive) ?? Find("C:");
+        r.WindowsDiskKnown = wd?.IsKnown == true;
+        r.WindowsOnSsd = wd?.IsSsd == true;
+
+        var pagefileDrive = "";
         try
         {
             using var pf = new ManagementObjectSearcher("SELECT Name FROM Win32_PageFileUsage");
@@ -234,40 +260,21 @@ public static class HardwareService
             }
         }
         catch { }
+        if (string.IsNullOrEmpty(pagefileDrive)) pagefileDrive = windowsDrive;
+        r.PagefileDrive = pagefileDrive;
+        var pd = Find(pagefileDrive);
+        r.PagefileDiskKnown = pd?.IsKnown == true;
+        r.PagefileOnSsd = pd?.IsSsd == true;
 
-        foreach (var drive in DriveInfo.GetDrives().Where(d => d.IsReady && (d.DriveType == DriveType.Fixed)))
-        {
-            if (!seen.Add(drive.Name)) continue;
-            var letter = drive.Name;
-            if (letter.Length < 2) letter = letter[..Math.Min(2, letter.Length)];
-            string diskIndex = letterToDisk.GetValueOrDefault(letter, null);
-            string type = "???";
-            bool ssd = false;
-            if (diskIndex != null && diskTypes.TryGetValue(diskIndex, out var dt)) { type = dt.Type; ssd = dt.IsSsd; }
-            r.Disks.Add(new DiskInfo
-            {
-                Letter = letter,
-                Type = type,
-                IsSsd = ssd,
-                Model = drive.Name,
-                SizeBytes = drive.TotalSize
-            });
-        }
-
-        // Windows и pagefile
-        r.WindowsOnSsd = r.Disks.FirstOrDefault(x => string.Equals(x.Letter, windowsDrive?.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))?.IsSsd == true
-                         || r.Disks.FirstOrDefault(x => x.Letter.StartsWith("C", StringComparison.OrdinalIgnoreCase))?.IsSsd == true;
-        r.PagefileOnSsd = r.Disks.FirstOrDefault(x => string.Equals(x.Letter, pagefileDrive, StringComparison.OrdinalIgnoreCase))?.IsSsd == true;
-
-        // Rust
         if (!string.IsNullOrEmpty(r.RustPath))
         {
-            var rustDrive = Path.GetPathRoot(r.RustPath);
-            if (rustDrive != null)
+            var rustRoot = Path.GetPathRoot(r.RustPath);
+            if (!string.IsNullOrEmpty(rustRoot))
             {
-                var d = r.Disks.FirstOrDefault(x => string.Equals(x.Letter, rustDrive.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
-                        ?? r.Disks.FirstOrDefault(x => x.Letter.StartsWith(rustDrive[0]));
-                r.RustOnSsd = d?.IsSsd == true;
+                r.RustDrive = rustRoot.TrimEnd('\\');
+                var rd = Find(r.RustDrive);
+                r.RustDiskKnown = rd?.IsKnown == true;
+                r.RustOnSsd = rd?.IsSsd == true;
             }
         }
     }

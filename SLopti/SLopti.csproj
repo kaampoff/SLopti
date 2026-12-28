@@ -15,9 +15,10 @@
     <Company>kaampoff</Company>
     <Authors>kaampoff</Authors>
     <Product>SLopti</Product>
-    <Description>SLopti — безопасный оптимизатор и PvP/PvE-инструментарий для Rust (EAC Safe)</Description>
+    <Description>SLopti - безопасный оптимизатор и PvP/PvE-инструментарий для Rust (EAC Safe)</Description>
     <Copyright>© kaampoff</Copyright>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Resources\SLopti.ico</ApplicationIcon>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <NoWarn>$(NoWarn);CA1416</NoWarn>
@@ -25,6 +26,10 @@
 
   <ItemGroup>
     <PackageReference Include="System.Management" Version="8.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Resources\SLopti.ico" />
   </ItemGroup>
 
   <ItemGroup>

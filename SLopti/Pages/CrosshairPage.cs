@@ -18,6 +18,8 @@ public class CrosshairPage : PageBase
     private readonly List<(string hex, Button btn)> _swatches = new();
     private readonly ToggleSwitch _overlaySwitch;
     private readonly TextBlock _overlayStatus;
+    private TextBlock _hotkeyValue;
+    private TextBlock _hotkeyHint;
     private readonly TextBlock _saveStatus;
     private readonly TextBox _nameBox;
     private readonly TextBox _codeBox;
@@ -178,11 +180,26 @@ public class CrosshairPage : PageBase
         Grid.SetColumn(_overlaySwitch, 1);
         swRow.Children.Add(_overlaySwitch);
         ctrl.Children.Add(swRow);
-        _overlayStatus = Ui.Sub("Прицел выключен. F8 - включить.");
+
+        // Настройка горячей клавиши включения прицела
+        var hkRow = new WrapPanel { Margin = new Thickness(0, 0, 0, 8) };
+        var hkTitle = Ui.Text("Глобальная горячая клавиша:", 12.5, "Brush.Text");
+        hkTitle.Margin = new Thickness(0, 0, 8, 0);
+        hkTitle.VerticalAlignment = VerticalAlignment.Center;
+        hkRow.Children.Add(hkTitle);
+        _hotkeyValue = Ui.Mono(Host.OverlayHotkeyText, 12, "Brush.Accent", FontWeights.SemiBold);
+        _hotkeyValue.Margin = new Thickness(0, 0, 8, 0);
+        _hotkeyValue.VerticalAlignment = VerticalAlignment.Center;
+        hkRow.Children.Add(_hotkeyValue);
+        var hkChange = Ui.Btn("Изменить", (_, _) => ChangeHotkey(), "Btn.Secondary", "keyboard");
+        hkRow.Children.Add(hkChange);
+        ctrl.Children.Add(hkRow);
+
+        _overlayStatus = Ui.Sub(OverlayStatusText(false));
         ctrl.Children.Add(_overlayStatus);
-        var hint = Ui.Sub("Глобальная горячая клавиша F8 (RegisterHotKey) работает из любого приложения. Окно оверлея: Topmost, WS_EX_TRANSPARENT + WS_EX_LAYERED, click-through.");
-        hint.Margin = new Thickness(0, 8, 0, 0);
-        ctrl.Children.Add(hint);
+        _hotkeyHint = Ui.Sub(HotkeyHintText());
+        _hotkeyHint.Margin = new Thickness(0, 8, 0, 0);
+        ctrl.Children.Add(_hotkeyHint);
         var ctrlCard = Ui.Section("Управление", null, ctrl);
         ctrlCard.Margin = new Thickness(0, 14, 0, 0);
         left.Children.Add(ctrlCard);
@@ -470,9 +487,9 @@ public class CrosshairPage : PageBase
             _overlaySwitch.IsChecked = on;
             Host.Settings.CrosshairEnabled = on;
             Host.SaveSettings();
-            _overlayStatus.Text = on ? "Прицел включён. F8 - выключить." : "Прицел выключен. F8 - включить.";
+            _overlayStatus.Text = OverlayStatusText(on);
             _overlayStatus.SetResourceReference(TextBlock.ForegroundProperty, on ? "Brush.Success" : "Brush.Muted");
-            Host.SetStatus(on ? "Оверлей прицела включён (F8 - выключить)" : "Оверлей прицела выключен");
+            Host.SetStatus(on ? $"Оверлей прицела включён ({Host.OverlayHotkeyText} - выключить)" : "Оверлей прицела выключен");
         }
         catch (Exception ex)
         {
@@ -493,6 +510,28 @@ public class CrosshairPage : PageBase
             if (_overlay != null) { _overlay.Close(); _overlay = null; }
         }
         catch { }
+    }
+
+    private string OverlayStatusText(bool on) => on
+        ? $"Прицел включён. {Host.OverlayHotkeyText} - выключить."
+        : $"Прицел выключен. {Host.OverlayHotkeyText} - включить.";
+
+    private string HotkeyHintText() =>
+        $"Глобальная горячая клавиша {Host.OverlayHotkeyText} (RegisterHotKey) работает из любого приложения. Окно оверлея: Topmost, WS_EX_TRANSPARENT + WS_EX_LAYERED, click-through.";
+
+    private void ChangeHotkey()
+    {
+        Host.BeginHotkeyCapture((mods, vk) =>
+        {
+            if (Host.TrySetHotkey(true, mods, vk)) RefreshHotkeyTexts();
+        });
+    }
+
+    private void RefreshHotkeyTexts()
+    {
+        if (_hotkeyValue != null) _hotkeyValue.Text = Host.OverlayHotkeyText;
+        if (_hotkeyHint != null) _hotkeyHint.Text = HotkeyHintText();
+        if (_overlayStatus != null) _overlayStatus.Text = OverlayStatusText(_overlay != null);
     }
 }
 

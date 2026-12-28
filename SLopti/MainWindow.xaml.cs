@@ -7,6 +7,7 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 using SLopti.Core;
@@ -37,6 +38,8 @@ public partial class MainWindow : Window
     private bool _themeReady;
     private Action<string> _keyCaptureCallback;
     private Action _keyCaptureCancel;
+    private Action<int, int> _hotkeyCapture;
+    private Action _hotkeyCaptureCancel;
     private ReleaseInfo _pendingRelease;
     private bool _updateBusy;
 
@@ -52,6 +55,7 @@ public partial class MainWindow : Window
     {
         Settings = ((App)Application.Current).Settings;
         InitializeComponent();
+        try { Icon = BitmapFrame.Create(new Uri("pack://application:,,,/Resources/SLopti.ico")); } catch { }
 
         TitleVersionText.Text = "v" + AppInfo.Version;
         StatusVersionText.Text = $"SLopti v{AppInfo.Version} · kaampoff · EAC Safe";
@@ -93,6 +97,38 @@ public partial class MainWindow : Window
 
     private void MainWindow_PreviewKeyDown(object sender, KeyEventArgs e)
     {
+        if (_hotkeyCapture != null)
+        {
+            e.Handled = true;
+            var hkKey = e.Key == Key.System ? e.SystemKey : e.Key;
+            if (hkKey == Key.Escape) { CancelHotkeyCapture(); return; }
+            if (IsModifierKey(hkKey)) return;
+            if (hkKey is Key.ImeProcessed or Key.DeadCharProcessed) return;
+
+            int mods = 0;
+            var km = Keyboard.Modifiers;
+            if (km.HasFlag(ModifierKeys.Alt)) mods |= 1;
+            if (km.HasFlag(ModifierKeys.Control)) mods |= 2;
+            if (km.HasFlag(ModifierKeys.Shift)) mods |= 4;
+            if (km.HasFlag(ModifierKeys.Windows)) mods |= 8;
+
+            int vk = KeyInterop.VirtualKeyFromKey(hkKey);
+            if (vk <= 0) return;
+
+            bool isFunctionKey = hkKey >= Key.F1 && hkKey <= Key.F12;
+            if (mods == 0 && !isFunctionKey)
+            {
+                SetStatus("Нужен модификатор (Ctrl, Alt, Shift) или клавиша F1-F12.");
+                return;
+            }
+
+            var hotkeyCb = _hotkeyCapture;
+            _hotkeyCapture = null;
+            _hotkeyCaptureCancel = null;
+            hotkeyCb(mods, vk);
+            return;
+        }
+
         if (_keyCaptureCallback == null) return;
         e.Handled = true;
         if (e.Key == Key.Escape) { CancelKeyCapture(); return; }
@@ -103,6 +139,116 @@ public partial class MainWindow : Window
         _keyCaptureCallback = null;
         _keyCaptureCancel = null;
         cb(mapped);
+    }
+
+    private static bool IsModifierKey(Key key) => key is Key.LeftCtrl or Key.RightCtrl or Key.LeftAlt or Key.RightAlt
+        or Key.LeftShift or Key.RightShift or Key.LWin or Key.RWin or Key.System or Key.None or Key.Apps or Key.CapsLock;
+
+    // ================= Настройка глобальных горячих клавиш =================
+    public void BeginHotkeyCapture(Action<int, int> onCaptured, Action onCancel = null)
+    {
+        CancelKeyCapture();
+        _hotkeyCapture = onCaptured;
+        _hotkeyCaptureCancel = onCancel;
+        SetStatus("Нажмите новую комбинацию клавиш (например, Ctrl+Alt+F9). Esc - отмена.");
+    }
+
+    public void CancelHotkeyCapture()
+    {
+        var cancel = _hotkeyCaptureCancel;
+        _hotkeyCapture = null;
+        _hotkeyCaptureCancel = null;
+        cancel?.Invoke();
+        SetStatus("Назначение горячей клавиши отменено.");
+    }
+
+    public string OverlayHotkeyText => HotkeyText(Settings.HotkeyOverlayMods, Settings.HotkeyOverlayKey);
+    public string RestoreHotkeyText => HotkeyText(Settings.HotkeyRestoreMods, Settings.HotkeyRestoreKey);
+
+    public static string HotkeyText(int mods, int vk)
+    {
+        var parts = new List<string>();
+        if ((mods & 2) != 0) parts.Add("Ctrl");
+        if ((mods & 1) != 0) parts.Add("Alt");
+        if ((mods & 4) != 0) parts.Add("Shift");
+        if ((mods & 8) != 0) parts.Add("Win");
+        parts.Add(KeyDisplayName(vk));
+        return string.Join("+", parts);
+    }
+
+    private static string KeyDisplayName(int vk)
+    {
+        var key = KeyInterop.KeyFromVirtualKey(vk);
+        if (key >= Key.A && key <= Key.Z) return key.ToString();
+        if (key >= Key.D0 && key <= Key.D9) return ((int)(key - Key.D0)).ToString();
+        if (key >= Key.NumPad0 && key <= Key.NumPad9) return "Num" + ((int)(key - Key.NumPad0));
+        if (key >= Key.F1 && key <= Key.F24) return "F" + ((int)key - (int)Key.F1 + 1);
+        return key switch
+        {
+            Key.Space => "Space",
+            Key.Tab => "Tab",
+            Key.Insert => "Insert",
+            Key.Delete => "Delete",
+            Key.Home => "Home",
+            Key.End => "End",
+            Key.PageUp => "PageUp",
+            Key.PageDown => "PageDown",
+            Key.OemTilde => "~",
+            Key.OemMinus => "-",
+            Key.OemPlus => "=",
+            Key.OemOpenBrackets => "[",
+            Key.OemCloseBrackets => "]",
+            Key.OemPipe => "\\",
+            Key.OemSemicolon => ";",
+            Key.OemQuotes => "'",
+            Key.OemComma => ",",
+            Key.OemPeriod => ".",
+            Key.OemQuestion => "/",
+            _ => key.ToString()
+        };
+    }
+
+    /// <summary>Назначает новую глобальную горячую клавишу (overlay = прицел, иначе возврат разрешения).</summary>
+    public bool TrySetHotkey(bool overlay, int mods, int vk)
+    {
+        string label = HotkeyText(mods, vk);
+        int otherMods = overlay ? Settings.HotkeyRestoreMods : Settings.HotkeyOverlayMods;
+        int otherVk = overlay ? Settings.HotkeyRestoreKey : Settings.HotkeyOverlayKey;
+        if (otherMods == mods && otherVk == vk)
+        {
+            SetStatus($"Комбинация {label} уже назначена на другую функцию.");
+            return false;
+        }
+
+        int oldMods = overlay ? Settings.HotkeyOverlayMods : Settings.HotkeyRestoreMods;
+        int oldVk = overlay ? Settings.HotkeyOverlayKey : Settings.HotkeyRestoreKey;
+        int id = overlay ? HotkeyOverlay : HotkeyRestore;
+        IntPtr hwnd = new WindowInteropHelper(this).Handle;
+
+        if (hwnd != IntPtr.Zero)
+        {
+            NativeMethods.UnregisterHotKey(hwnd, id);
+            if (!NativeMethods.RegisterHotKey(hwnd, id, (uint)(mods | (int)NativeMethods.MOD_NOREPEAT), (uint)vk))
+            {
+                NativeMethods.RegisterHotKey(hwnd, id, (uint)(oldMods | (int)NativeMethods.MOD_NOREPEAT), (uint)oldVk);
+                SetStatus($"Не удалось назначить {label}: комбинация занята другой программой.");
+                return false;
+            }
+        }
+
+        if (overlay)
+        {
+            Settings.HotkeyOverlayMods = mods;
+            Settings.HotkeyOverlayKey = vk;
+        }
+        else
+        {
+            Settings.HotkeyRestoreMods = mods;
+            Settings.HotkeyRestoreKey = vk;
+        }
+        SaveSettings();
+        SetStatus($"Горячая клавиша изменена: {label}");
+        return true;
     }
 
     private void MainWindow_PreviewMouseDown(object sender, MouseButtonEventArgs e)
@@ -302,10 +448,10 @@ public partial class MainWindow : Window
     {
         var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
 
-        // Анимация запуска: прозрачность 0→1 (260ms) + масштаб 0.96→1.0
-        RootLayout.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(260)) { EasingFunction = ease });
-        RootScale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(0.96, 1.0, TimeSpan.FromMilliseconds(260)) { EasingFunction = ease });
-        RootScale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(0.96, 1.0, TimeSpan.FromMilliseconds(260)) { EasingFunction = ease });
+        // Анимация запуска: прозрачность 0→1 (380ms) + масштаб 0.93→1.0
+        RootLayout.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(380)) { EasingFunction = ease });
+        RootScale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(0.93, 1.0, TimeSpan.FromMilliseconds(380)) { EasingFunction = ease });
+        RootScale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(0.93, 1.0, TimeSpan.FromMilliseconds(380)) { EasingFunction = ease });
 
         // Микро-анимация отрисовки логотипа: контур щита рисуется, затем проявляется молния
         LogoShield.StrokeDashArray = new DoubleCollection { 400, 400 };
@@ -348,8 +494,16 @@ public partial class MainWindow : Window
         var helper = new WindowInteropHelper(this);
         _hwndSource = HwndSource.FromHwnd(helper.Handle);
         _hwndSource?.AddHook(WndProc);
-        NativeMethods.RegisterHotKey(helper.Handle, HotkeyOverlay, NativeMethods.MOD_NOREPEAT, NativeMethods.VK_F8);
-        NativeMethods.RegisterHotKey(helper.Handle, HotkeyRestore, NativeMethods.MOD_CONTROL | NativeMethods.MOD_ALT | NativeMethods.MOD_NOREPEAT, NativeMethods.VK_F7);
+        RegisterHotkeys(helper.Handle);
+    }
+
+    private void RegisterHotkeys(IntPtr hwnd)
+    {
+        if (hwnd == IntPtr.Zero) return;
+        if (Settings.HotkeyOverlayKey <= 0) { Settings.HotkeyOverlayMods = 0; Settings.HotkeyOverlayKey = 0x77; }
+        if (Settings.HotkeyRestoreKey <= 0) { Settings.HotkeyRestoreMods = 3; Settings.HotkeyRestoreKey = 0x76; }
+        NativeMethods.RegisterHotKey(hwnd, HotkeyOverlay, (uint)(Settings.HotkeyOverlayMods | (int)NativeMethods.MOD_NOREPEAT), (uint)Settings.HotkeyOverlayKey);
+        NativeMethods.RegisterHotKey(hwnd, HotkeyRestore, (uint)(Settings.HotkeyRestoreMods | (int)NativeMethods.MOD_NOREPEAT), (uint)Settings.HotkeyRestoreKey);
     }
 
     private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
@@ -379,7 +533,7 @@ public partial class MainWindow : Window
         var mode = DisplayService.FindMode(w, h, hz) ?? new DisplayService.Mode { Index = -1, Width = w, Height = h, Hz = hz };
         var (ok, msg, _) = DisplayService.ApplyMode(mode);
         StretchedActive = false;
-        SetStatus(ok ? $"Ctrl+Alt+F7: возвращено нативное разрешение {w}×{h}." : "Не удалось вернуть разрешение: " + msg);
+        SetStatus(ok ? $"{RestoreHotkeyText}: возвращено нативное разрешение {w}×{h}." : "Не удалось вернуть разрешение: " + msg);
     }
 
     // ================= Авто-возврат разрешения при закрытии RustClient.exe =================

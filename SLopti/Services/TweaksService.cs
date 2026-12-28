@@ -22,6 +22,8 @@ public static class TweaksService
         public string WhatItDoes = "";
         public string Attention = "";
         public string RegistryChanges = "";
+        public string AfterValue = "";
+        public Func<string> CurrentValue = () => "";
         public bool RequiresAdmin;
         public Func<bool> IsApplied = () => false;
         public Func<(bool ok, string message)> Apply = () => (false, "Не реализовано");
@@ -55,8 +57,10 @@ public static class TweaksService
     private const string SubPcie = "501a4d13-42af-4429-9fd1-a8218c268e20";
     private const string PcieAspm = "ee12f906-d277-404b-b6da-e5fa1a576df5";
 
-    public static List<TweakInfo> All() => new()
+    public static List<TweakInfo> All()
     {
+        var list = new List<TweakInfo>
+        {
         // ==================== ПРОЦЕССОР И ПИТАНИЕ ====================
         new TweakInfo
         {
@@ -566,7 +570,192 @@ public static class TweaksService
             Apply = ApplyAutoPlay,
             RegistryKeysToBackup = new[] { @"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\AutoplayHandlers" }
         }
-    };
+        };
+        foreach (var t in list) AttachPreview(t);
+        return list;
+    }
+
+    // ==================== Превью «Сейчас -> После применения» ====================
+    private static void AttachPreview(TweakInfo t)
+    {
+        const string Mm = @"SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management";
+        const string SysProfile = @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile";
+        switch (t.Id)
+        {
+            case "powerplan":
+                t.AfterValue = "схема «Максимальная производительность»";
+                t.CurrentValue = () => "схема «" + HardwareService.SchemeName(HardwareService.GetActiveSchemeGuid()) + "»";
+                break;
+            case "ifeo":
+                t.AfterValue = "CpuPriorityClass = 3 (High), IoPriority = 3 (High), PagePriority = 5";
+                t.CurrentValue = () => "CpuPriorityClass = " + DwordText(Registry.LocalMachine, @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\RustClient.exe\PerfOptions", "CpuPriorityClass", "не задано");
+                break;
+            case "prioritysep":
+                t.AfterValue = "Win32PrioritySeparation = 26 (0x1A)";
+                t.CurrentValue = () => "Win32PrioritySeparation = " + DwordText(Registry.LocalMachine, @"SYSTEM\CurrentControlSet\Control\PriorityControl", "Win32PrioritySeparation", "не задано");
+                break;
+            case "coreparking":
+                t.AfterValue = "Core Parking = 100% (все ядра активны)";
+                t.CurrentValue = () => GetPowerSettingValue(SubProcessor, CpMinCores) is int v ? $"Core Parking = {v}%" : "Core Parking = не задано (по умолчанию)";
+                break;
+            case "spectre":
+                t.AfterValue = "Override = 3, OverrideMask = 3 (митигации отключены)";
+                t.CurrentValue = () => $"Override = {DwordText(Registry.LocalMachine, Mm, "FeatureSettingsOverride", "0")}, Mask = {DwordText(Registry.LocalMachine, Mm, "FeatureSettingsOverrideMask", "0")}";
+                break;
+            case "mmcss":
+                t.AfterValue = "SystemResponsiveness = 0";
+                t.CurrentValue = () => "SystemResponsiveness = " + DwordText(Registry.LocalMachine, SysProfile, "SystemResponsiveness", "20 (по умолчанию)");
+                break;
+            case "hags":
+                t.AfterValue = "HwSchMode = 2 (HAGS включён)";
+                t.CurrentValue = () =>
+                {
+                    var v = ReadDword(Registry.LocalMachine, @"SYSTEM\CurrentControlSet\Control\GraphicsDrivers", "HwSchMode");
+                    return v is int i ? $"HwSchMode = {i} ({(i == 2 ? "включён" : "выключен")})" : "HwSchMode = не задано (выключен)";
+                };
+                break;
+            case "gamedvr":
+                t.AfterValue = "GameDVR_Enabled = 0, AppCaptureEnabled = 0, AllowGameDVR = 0";
+                t.CurrentValue = () => "GameDVR_Enabled = " + DwordText(Registry.CurrentUser, @"System\GameConfigStore", "GameDVR_Enabled", "не задано (включено)");
+                break;
+            case "fso":
+                t.AfterValue = "RustClient.exe: ~ DISABLEDXMAXIMIZEDWINDOWEDMODE HIGHDPIAWARE";
+                t.CurrentValue = () => IsFsoApplied() ? "RustClient.exe: оптимизации отключены" : "RustClient.exe: не задано (включены)";
+                break;
+            case "mouseaccel":
+                t.AfterValue = "MouseSpeed = 0, MouseThreshold1 = 0, MouseThreshold2 = 0";
+                t.CurrentValue = () => "MouseSpeed = " + StrText(Registry.CurrentUser, @"Control Panel\Mouse", "MouseSpeed", "не задано") + ", Threshold1 = " + StrText(Registry.CurrentUser, @"Control Panel\Mouse", "MouseThreshold1", "не задано");
+                break;
+            case "stickykeys":
+                t.AfterValue = "StickyKeys = 506, ToggleKeys = 58, FilterKeys = 122";
+                t.CurrentValue = () => "StickyKeys Flags = " + StrText(Registry.CurrentUser, @"Control Panel\Accessibility\StickyKeys", "Flags", "не задано");
+                break;
+            case "mpo":
+                t.AfterValue = "OverlayTestMode = 5 (MPO отключён)";
+                t.CurrentValue = () => "OverlayTestMode = " + DwordText(Registry.LocalMachine, @"SOFTWARE\Microsoft\Windows\Dwm", "OverlayTestMode", "не задано (MPO включён)");
+                break;
+            case "timer":
+                t.AfterValue = "GlobalTimerResolutionRequests = 1 (таймер 0.5 мс)";
+                t.CurrentValue = () => "GlobalTimerResolutionRequests = " + DwordText(Registry.LocalMachine, @"SYSTEM\CurrentControlSet\Control\Session Manager\kernel", "GlobalTimerResolutionRequests", "0");
+                break;
+            case "usbsuspend":
+                t.AfterValue = "Выборочная приостановка USB = выключено";
+                t.CurrentValue = () => "Выборочная приостановка USB: " + PowerOnOffText(SubUsb, UsbSelectiveSuspend);
+                break;
+            case "pcie":
+                t.AfterValue = "Link State Power Management = выключено (Off)";
+                t.CurrentValue = () => "Link State Power Management: " + PowerOnOffText(SubPcie, PcieAspm);
+                break;
+            case "memcompression":
+                t.AfterValue = "сжатие памяти отключено";
+                t.CurrentValue = () => "сжатие памяти: " + (IsMemoryCompressionDisabled() ? "отключено" : "включено");
+                break;
+            case "diskindex":
+                t.AfterValue = "SysMain = отключена, WSearch = отключена";
+                t.CurrentValue = () => $"SysMain: {ServiceStartText("SysMain")}, WSearch: {ServiceStartText("WSearch")}";
+                break;
+            case "largesyscache":
+                t.AfterValue = "LargeSystemCache = 1";
+                t.CurrentValue = () => "LargeSystemCache = " + DwordText(Registry.LocalMachine, Mm, "LargeSystemCache", "0 (по умолчанию)");
+                break;
+            case "telemetry":
+                t.AfterValue = "DiagTrack = отключена, dmwappushservice = отключена, AllowTelemetry = 0";
+                t.CurrentValue = () => $"DiagTrack: {ServiceStartText("DiagTrack")}, dmwappushservice: {ServiceStartText("dmwappushservice")}";
+                break;
+            case "xbox":
+                t.AfterValue = "XblAuthManager, XblGameSave, XboxNetApiSvc, XboxGipSvc = отключены";
+                t.CurrentValue = () => $"XblAuthManager: {ServiceStartText("XblAuthManager")}, XboxGipSvc: {ServiceStartText("XboxGipSvc")}";
+                break;
+            case "printer":
+                t.AfterValue = "Spooler = отключена, Fax = отключена";
+                t.CurrentValue = () => $"Spooler: {ServiceStartText("Spooler")}, Fax: {ServiceStartText("Fax")}";
+                break;
+            case "gamingservices":
+                t.AfterValue = "7 служб отключены: DiagTrack, dmwappushservice, Xbox-службы, Fax, Spooler";
+                t.CurrentValue = () => $"DiagTrack: {ServiceStartText("DiagTrack")}, Spooler: {ServiceStartText("Spooler")}";
+                break;
+            case "nagle":
+                t.AfterValue = "TcpAckFrequency = 1, TCPNoDelay = 1, TcpDelAckTicks = 0 на всех активных интерфейсах";
+                t.CurrentValue = () => CheckNagleDisabled() ? "Нейгл отключён (TcpAckFrequency = 1, TCPNoDelay = 1)" : "Нейгл включён (значения по умолчанию)";
+                break;
+            case "dns":
+                t.AfterValue = "DNS-кэш очищен";
+                t.CurrentValue = () => "разовое действие (не настройка)";
+                break;
+            case "networkthrottling":
+                t.AfterValue = "NetworkThrottlingIndex = 0xFFFFFFFF (без ограничений)";
+                t.CurrentValue = () => "NetworkThrottlingIndex = " + DwordText(Registry.LocalMachine, SysProfile, "NetworkThrottlingIndex", "10 (по умолчанию)");
+                break;
+            case "winsock":
+                t.AfterValue = "стек Winsock сброшен (нужна перезагрузка)";
+                t.CurrentValue = () => "разовое действие (не настройка)";
+                break;
+            case "ipv6":
+                t.AfterValue = "DisabledComponents = 255 (0xFF, IPv6 отключён)";
+                t.CurrentValue = () => "DisabledComponents = " + DwordText(Registry.LocalMachine, @"SYSTEM\CurrentControlSet\Services\Tcpip6\Parameters", "DisabledComponents", "0 (IPv6 включён)");
+                break;
+            case "qos":
+                t.AfterValue = "NonBestEffortLimit = 0 (резерв 0%)";
+                t.CurrentValue = () => "NonBestEffortLimit = " + DwordText(Registry.LocalMachine, @"SOFTWARE\Policies\Microsoft\Windows\Psched", "NonBestEffortLimit", "не задано (резерв 20%)");
+                break;
+            case "visualfx":
+                t.AfterValue = "VisualFXSetting = 2 (наилучшее быстродействие)";
+                t.CurrentValue = () => "VisualFXSetting = " + DwordText(Registry.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects", "VisualFXSetting", "0 (по выбору Windows)");
+                break;
+            case "transparency":
+                t.AfterValue = "EnableTransparency = 0, MenuShowDelay = 0, DragFullWindows = 0";
+                t.CurrentValue = () => "EnableTransparency = " + DwordText(Registry.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "EnableTransparency", "1 (включено)");
+                break;
+            case "notifications":
+                t.AfterValue = "ToastEnabled = 0, рекламные предложения отключены";
+                t.CurrentValue = () => "ToastEnabled = " + DwordText(Registry.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\PushNotifications", "ToastEnabled", "1 (включено)");
+                break;
+            case "backgroundapps":
+                t.AfterValue = "GlobalUserDisabled = 1, BackgroundAppGlobalToggle = 0";
+                t.CurrentValue = () => "GlobalUserDisabled = " + DwordText(Registry.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications", "GlobalUserDisabled", "0 (включено)");
+                break;
+            case "bingsearch":
+                t.AfterValue = "DisableSearchBoxSuggestions = 1";
+                t.CurrentValue = () => "DisableSearchBoxSuggestions = " + DwordText(Registry.CurrentUser, @"Software\Policies\Microsoft\Windows\Explorer", "DisableSearchBoxSuggestions", "не задано (Bing включён)");
+                break;
+            case "autoplay":
+                t.AfterValue = "DisableAutoplay = 1";
+                t.CurrentValue = () => "DisableAutoplay = " + DwordText(Registry.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Explorer\AutoplayHandlers", "DisableAutoplay", "0 (включён)");
+                break;
+        }
+    }
+
+    private static string DwordText(RegistryKey root, string path, string name, string absent)
+    {
+        var v = ReadDword(root, path, name);
+        return v.HasValue ? v.Value.ToString() : absent;
+    }
+
+    private static string StrText(RegistryKey root, string path, string name, string absent)
+    {
+        var v = ReadString(root, path, name);
+        return string.IsNullOrEmpty(v) ? absent : v;
+    }
+
+    private static string ServiceStartText(string name)
+    {
+        var v = ReadDword(Registry.LocalMachine, $@"SYSTEM\CurrentControlSet\Services\{name}", "Start");
+        return v switch
+        {
+            null => "нет службы",
+            2 => "автозапуск",
+            3 => "вручную",
+            4 => "отключена",
+            _ => "Start = " + v.Value
+        };
+    }
+
+    private static string PowerOnOffText(string subGroup, string setting)
+    {
+        var v = GetPowerSettingValue(subGroup, setting);
+        if (v == null) return "не задано (по умолчанию)";
+        return v.Value == 0 ? "выключено" : "включено";
+    }
 
     // ==================== Чтение реестра ====================
     public static int? ReadDword(RegistryKey root, string path, string name)
@@ -803,20 +992,31 @@ public static class TweaksService
         SetPowerSetting(SubPcie, PcieAspm, 0, "Энергосбережение PCI Express отключено (Link State Power Management = Off).");
 
     // ==================== Оперативная память ====================
+    private static bool? _memCompressionCache;
+    private static DateTime _memCompressionAt;
+
     private static bool IsMemoryCompressionDisabled()
     {
+        if (_memCompressionCache.HasValue && (DateTime.Now - _memCompressionAt).TotalSeconds < 15)
+            return _memCompressionCache.Value;
+        bool result = false;
         try
         {
             var (code, output, _) = ProcessRunner.Run("powershell.exe", "-NoProfile -Command \"(Get-MMAgent).MemoryCompression\"", 15000);
-            return code == 0 && output.Trim().Equals("False", StringComparison.OrdinalIgnoreCase);
+            result = code == 0 && output.Trim().Equals("False", StringComparison.OrdinalIgnoreCase);
         }
-        catch { return false; }
+        catch { result = false; }
+        _memCompressionCache = result;
+        _memCompressionAt = DateTime.Now;
+        return result;
     }
 
     private static (bool, string) ApplyMemCompression()
     {
         if (!AdminHelper.IsAdmin) return NoAdmin();
         var (code, _, err) = ProcessRunner.Run("powershell.exe", "-NoProfile -Command \"Disable-MMAgent -mc\"", 20000);
+        _memCompressionCache = code == 0 ? false : _memCompressionCache;
+        _memCompressionAt = DateTime.Now;
         if (code == 0) return (true, "Сжатие памяти отключено (Disable-MMAgent -mc). Перезагрузите ПК для применения.");
         return (false, "Не удалось отключить сжатие памяти" + (string.IsNullOrWhiteSpace(err) ? "." : ": " + err.Trim()));
     }

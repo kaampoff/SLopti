@@ -9,6 +9,7 @@ using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Media.Imaging;
 using Microsoft.Win32;
 using ShapePath = System.Windows.Shapes.Path;
 
@@ -51,6 +52,7 @@ public class MainWindow : Window
         ResizeMode = ResizeMode.NoResize;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         Title = "SLopti Setup";
+        try { Icon = BitmapFrame.Create(new Uri("pack://application:,,,/Resources/SLopti.ico")); } catch { }
         FontFamily = (FontFamily)FindResource("Font.UI");
         UseLayoutRounding = true;
         SnapsToDevicePixels = true;
