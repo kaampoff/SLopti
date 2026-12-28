@@ -37,6 +37,8 @@ public partial class MainWindow : Window
     private bool _themeReady;
     private Action<string> _keyCaptureCallback;
     private Action _keyCaptureCancel;
+    private ReleaseInfo _pendingRelease;
+    private bool _updateBusy;
 
     private readonly DispatcherTimer _rustTimer;
     private bool _rustWasRunning;
@@ -51,7 +53,11 @@ public partial class MainWindow : Window
         Settings = ((App)Application.Current).Settings;
         InitializeComponent();
 
+        TitleVersionText.Text = "v" + AppInfo.Version;
+        StatusVersionText.Text = $"SLopti v{AppInfo.Version} · kaampoff · EAC Safe";
+
         BuildNav();
+        BuildWebTools();
         BuildThemeCombo();
 
         AdminStatusText.Text = AdminHelper.IsAdmin ? "ADMIN" : "USER";
@@ -122,8 +128,6 @@ public partial class MainWindow : Window
             ("Растяг экрана", "stretch", () => new StretchedResPage(this)),
             ("Прицел", "crosshair", () => { Crosshair = new CrosshairPage(this); return Crosshair; }),
             ("Коды камер", "camera", () => new CctvPage(this)),
-            ("Калькулятор рейда", "raid", () => new RaidCalcPage(this)),
-            ("Генетика", "genetics", () => new GeneticsPage(this)),
             ("Система и Сеть", "tweaks", () => new SystemTweaksPage(this)),
             ("Очистка и Steam", "cleanup", () => new CleanupSteamPage(this)),
         };
@@ -172,6 +176,51 @@ public partial class MainWindow : Window
             container.MouseLeave += (_, _) => { if (_current != page) container.SetResourceReference(Border.BackgroundProperty, "Brush.Transparent"); };
             _nav.Add(item);
             NavPanel.Children.Add(container);
+        }
+    }
+
+    // ================= Веб-инструменты =================
+    private void BuildWebTools()
+    {
+        WebToolsPanel.Children.Add(MakeWebToolButton("Калькулятор рейда", AppInfo.WebRaidCalculatorUrl,
+            "Открыт калькулятор рейда RustExplore в браузере"));
+        WebToolsPanel.Children.Add(MakeWebToolButton("Калькулятор генетики", AppInfo.WebGeneticsCalculatorUrl,
+            "Открыт калькулятор скрещивания Rust Breeder в браузере"));
+    }
+
+    private Button MakeWebToolButton(string title, string url, string statusText)
+    {
+        var btn = new Button
+        {
+            Style = Ui.SysStyle("Btn.Secondary"),
+            Height = 32,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            Margin = new Thickness(0, 0, 0, 6),
+            ToolTip = url
+        };
+        var sp = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        var icon = IconFactory.Make("external", 14, "Brush.Accent");
+        icon.VerticalAlignment = VerticalAlignment.Center;
+        sp.Children.Add(icon);
+        var label = Ui.Text(title, 12, "Brush.Text");
+        label.Margin = new Thickness(8, 0, 0, 0);
+        label.VerticalAlignment = VerticalAlignment.Center;
+        sp.Children.Add(label);
+        btn.Content = sp;
+        btn.Click += (_, _) => OpenWebTool(url, statusText);
+        return btn;
+    }
+
+    private void OpenWebTool(string url, string statusText)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+            SetStatus(statusText);
+        }
+        catch (Exception ex)
+        {
+            SetStatus("Не удалось открыть браузер: " + ex.Message);
         }
     }
 
@@ -272,6 +321,9 @@ public partial class MainWindow : Window
 
         SelectTab(0);
         Crosshair?.RestoreState();
+
+        // Фоновая проверка обновлений через 2 секунды после запуска
+        _ = CheckForUpdatesAfterStartupAsync();
     }
 
     private void MainWindow_Closing(object sender, System.ComponentModel.CancelEventArgs e)
@@ -354,6 +406,154 @@ public partial class MainWindow : Window
         {
             StretchedActive = false;
             SetStatus($"RustClient.exe закрыт - автоматически возвращено родное разрешение {nw}×{nh}.");
+        }
+    }
+
+    // ================= Автообновление =================
+    private async Task CheckForUpdatesAfterStartupAsync()
+    {
+        try
+        {
+            await Task.Delay(2000);
+            await CheckForUpdatesAsync(false);
+        }
+        catch { }
+    }
+
+    private async void UpdateCheckBtn_Click(object sender, RoutedEventArgs e)
+    {
+        await CheckForUpdatesAsync(true);
+    }
+
+    private async Task CheckForUpdatesAsync(bool manual)
+    {
+        if (_updateBusy) return;
+        if (manual) SetStatus("Проверка обновлений...");
+        var (release, error) = await UpdateService.GetLatestAsync();
+        if (release == null)
+        {
+            if (manual) SetStatus("Не удалось проверить обновления");
+            return;
+        }
+        if (UpdateService.IsNewer(release))
+        {
+            _pendingRelease = release;
+            ShowUpdateBanner(release);
+            SetStatus($"Доступна новая версия SLopti v{release.Version}");
+        }
+        else if (manual)
+        {
+            SetStatus("У вас установлена актуальная версия");
+        }
+    }
+
+    private void ShowUpdateBanner(ReleaseInfo release)
+    {
+        UpdateTitle.Text = $"Доступна новая версия SLopti v{release.Version}";
+        string notes = (release.Notes ?? "").Trim();
+        if (notes.Length > 260) notes = notes.Substring(0, 257).TrimEnd() + "...";
+        UpdateNotes.Text = string.IsNullOrEmpty(notes)
+            ? "Нажмите «Обновить сейчас», чтобы скачать и установить новую версию."
+            : notes;
+        UpdateProgressPanel.Visibility = Visibility.Collapsed;
+        UpdateButtonsPanel.Visibility = Visibility.Visible;
+        UpdateNowBtn.IsEnabled = true;
+        UpdateLaterBtn.IsEnabled = true;
+        UpdateNowBtn.Content = "Обновить сейчас";
+        UpdateBanner.Visibility = Visibility.Visible;
+
+        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+        UpdateBanner.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(240)) { EasingFunction = ease });
+        UpdateBannerShift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(-10, 0, TimeSpan.FromMilliseconds(240)) { EasingFunction = ease });
+    }
+
+    private void HideUpdateBanner()
+    {
+        if (UpdateBanner.Visibility != Visibility.Visible) return;
+        var anim = new DoubleAnimation(0, TimeSpan.FromMilliseconds(160));
+        anim.Completed += (_, _) =>
+        {
+            UpdateBanner.Visibility = Visibility.Collapsed;
+            UpdateBanner.Opacity = 1;
+        };
+        UpdateBanner.BeginAnimation(OpacityProperty, anim);
+    }
+
+    private void UpdateLaterBtn_Click(object sender, RoutedEventArgs e)
+    {
+        HideUpdateBanner();
+        SetStatus("Обновление отложено");
+    }
+
+    private async void UpdateNowBtn_Click(object sender, RoutedEventArgs e)
+    {
+        await StartUpdateAsync();
+    }
+
+    private async Task StartUpdateAsync()
+    {
+        if (_updateBusy || _pendingRelease == null) return;
+        _updateBusy = true;
+        UpdateNowBtn.IsEnabled = false;
+        UpdateLaterBtn.IsEnabled = false;
+        UpdateNowBtn.Content = "Загрузка...";
+        UpdateProgressPanel.Visibility = Visibility.Visible;
+        UpdateProgressFill.Width = 0;
+        UpdateProgressText.Text = "Подготовка загрузки...";
+        UpdateProgressText.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Muted");
+        SetStatus($"Загрузка обновления SLopti v{_pendingRelease.Version}...");
+
+        try
+        {
+            string dest = UpdateService.UpdateInstallerPath;
+            var progress = new Progress<(long received, long total)>(p => UpdateDownloadProgress(p.received, p.total));
+            await UpdateService.DownloadInstallerAsync(_pendingRelease, dest, progress);
+
+            if (!File.Exists(dest) || new FileInfo(dest).Length <= UpdateService.MinInstallerBytes)
+            {
+                UpdateProgressText.Text = "Скачанный файл повреждён или слишком мал. Попробуйте ещё раз.";
+                UpdateProgressText.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Danger");
+                UpdateNowBtn.IsEnabled = true;
+                UpdateLaterBtn.IsEnabled = true;
+                UpdateNowBtn.Content = "Обновить сейчас";
+                SetStatus("Не удалось скачать обновление");
+                _updateBusy = false;
+                return;
+            }
+
+            UpdateProgressText.Text = "Загрузка завершена. Запуск установщика...";
+            UpdateProgressText.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Success");
+            _updateBusy = false;
+
+            Process.Start(new ProcessStartInfo(dest, "--update") { UseShellExecute = true });
+            Application.Current.Shutdown();
+        }
+        catch (Exception ex)
+        {
+            UpdateProgressText.Text = "Не удалось скачать обновление: " + ex.Message;
+            UpdateProgressText.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Danger");
+            UpdateNowBtn.IsEnabled = true;
+            UpdateLaterBtn.IsEnabled = true;
+            UpdateNowBtn.Content = "Обновить сейчас";
+            SetStatus("Не удалось скачать обновление");
+            _updateBusy = false;
+        }
+    }
+
+    private void UpdateDownloadProgress(long received, long total)
+    {
+        double mbReceived = received / 1024.0 / 1024.0;
+        if (total > 0)
+        {
+            double mbTotal = total / 1024.0 / 1024.0;
+            int pct = (int)Math.Clamp(received * 100.0 / total, 0, 100);
+            UpdateProgressText.Text = $"Загрузка: {mbReceived:0.0} МБ из {mbTotal:0.0} МБ ({pct}%)";
+            double width = UpdateProgressTrack.ActualWidth;
+            if (width > 0) UpdateProgressFill.Width = Math.Max(2, width * pct / 100.0);
+        }
+        else
+        {
+            UpdateProgressText.Text = $"Загрузка: {mbReceived:0.0} МБ";
         }
     }
 

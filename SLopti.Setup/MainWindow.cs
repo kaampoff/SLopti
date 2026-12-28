@@ -16,7 +16,7 @@ namespace SLopti.Setup;
 
 public class MainWindow : Window
 {
-    private const string Version = "1.0.0";
+    private static string Version => SetupInfo.Version;
     private const string Publisher = "kaampoff";
 
     private static readonly (string Id, string Name)[] Themes =

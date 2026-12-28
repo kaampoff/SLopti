@@ -1,7 +1,8 @@
 # SLopti
 
-**SLopti** - безопасный оптимизатор и PvP/PvE-инструментарий для Rust (Windows 10/11 x64, C# .NET 8, WPF).
-Приложение не читает и не изменяет память `RustClient.exe`, не внедряется в игру, не трогает файлы `RustClient_Data`, `Bundles` и `EasyAntiCheat` и не содержит макросов стрельбы.
+**SLopti** - безопасный оптимизатор для Rust (Windows 10/11 x64, C# .NET 8, WPF), сфокусированный на FPS, прицеле, растяге экрана, конфигах, кодах камер и системных твиках.
+Для расчёта рейдов и генов в боковом меню есть мгновенный переход в проверенные веб-инструменты **RustExplore** и **Rust Breeder**, а обновления приложение получает само через GitHub Releases.
+SLopti не читает и не изменяет память `RustClient.exe`, не внедряется в игру, не трогает файлы `RustClient_Data`, `Bundles` и `EasyAntiCheat` и не содержит макросов стрельбы.
 
 - **Репозиторий:** https://github.com/kaampoff/SLopti
 - **Скачать установщик:** https://github.com/kaampoff/SLopti/releases/latest/download/SLopti-Setup.exe
@@ -11,20 +12,27 @@
 
 ---
 
-## Возможности (10 модулей)
+## Возможности (8 модулей)
 
 | # | Модуль | Что делает |
 |---|--------|-----------|
 | 1 | **Диагностика системы** | WMI-сканер: CPU (ядра/потоки), GPU (VRAM, проверка подключения монитора к дискретной карте), ОЗУ (слоты, реальная частота, предупреждение при 2133 МГц без XMP), SSD/HDD для Windows, Rust и файла подкачки (`Win32_PageFileUsage`), схема питания (`powercfg`), HAGS, аудит параметров запуска Rust в `localconfig.vdf` на вредные флаги. Кнопка «Автоисправить под моё железо». |
 | 2 | **Конфигуратор Rust** | Полный комбайн по `client.cfg`: **50+ параметров** на подвкладках «Пресеты», «Потоки и память», «Графика и LOD», «Освещение и эффекты», «Звук, сеть и камера», «Весь client.cfg». У каждого параметра - понятное описание влияния на FPS и картинку. Настройка FOV и отдаления рук (`graphics.fov`, `graphics.vm_fov_scale`, `graphics.vm_horizontal_flip`), камеры (`client.headlerp`, `headlerp_inertia`, `input.holdtime`), встроенной компенсации возврата прицела (`player.recoilcomp`), детализации и LOD (`graphics.quality`, `terrain.quality`, `grass.quality`, `decor.quality`, `particle.quality`, `object.quality`, `building.quality`, `tree.quality`, `mesh.quality`, `graphics.lodbias`), дальности и теней (`graphics.drawdistance`, `graphics.shadowdistance`, `graphics.shadowmode`, `graphics.shadowcascades`, `graphics.shadowlights`, `graphics.grassshadows`, `graphics.contactshadows`), воды и постобработки (`water.quality`, `water.reflections`, `effects.aa`, `effects.maxgibs`, `graphics.dof`, `graphics.bloom`, `graphics.shafts`, `graphics.vignette`, `graphics.ssao`, `graphics.motionblur`, `graphics.chromaticaberration`, `graphics.lensdirt`, `graphics.branding`), памяти, сети и звука (`gc.buffer`, `gc.interval`, `global.maxthreads`, `physics.steps`, `net.limit`, `client.tickrate`, `audio.speakers`, `audio.voices`, `voice.loopback`, `voice.volume`, `audio.music_volume`). Встроенный **raw-редактор всего client.cfg** с поиском по ключу. Три пресета в один клик, автобэкап и откат. |
-| 3 | **PvP-бинды и фишки (keys.cfg)** | Отдельный конструктор легальных консольных биндов: клик по полю клавиши - и нажимаете нужную кнопку на клавиатуре или мыши (поддерживаются клавиатура и мышь). В комплекте: комбат-зум FOV 90 -> 70, приближение и отдаление рук (`graphics.vm_fov_scale`), автобег с автоспринтом, автоатака и автофарм (`attack;duck`), умный автохил из выбранного слота, супер-прыжок (`+jump;+duck`), быстрый лут (`+hoverloot`), суицид (`kill`, выключен по умолчанию), выключение музыки и голосового чата, а также поле для своего бинда. Старые бинды игрока на другие клавиши сохраняются, перед записью создаётся бэкап. |
+| 3 | **PvP-бинды и фишки (keys.cfg)** | Отдельный конструктор легальных консольных биндов: клик по полю клавиши - и нажимаете нужную кнопку на клавиатуре или мыши. В комплекте: комбат-зум FOV 90 -> 70, приближение и отдаление рук (`graphics.vm_fov_scale`), автобег с автоспринтом, автоатака и автофарм (`attack;duck`), умный автохил из выбранного слота, супер-прыжок (`+jump;+duck`), быстрый лут (`+hoverloot`), суицид (`kill`, выключен по умолчанию), выключение музыки и голосового чата, а также поле для своего бинда. Старые бинды игрока на другие клавиши сохраняются, перед записью создаётся бэкап. |
 | 4 | **Растяг экрана (Stretched Res)** | Смена разрешения средствами WinAPI (`EnumDisplaySettings` / `ChangeDisplaySettingsEx`) без изменения файлов игры. Пресеты 1440×1080, 1280×1024, 1280×960, 1680×1050, 1080×1080 и своё разрешение (Ширина × Высота × Гц) с валидацией поддерживаемых режимов. Возврат нативного разрешения кнопкой, по `Ctrl+Alt+F7` и автоматически при закрытии `RustClient.exe`. |
 | 5 | **Прицел (Crosshair X Style)** | Конструктор click-through оверлея: крест, Т-образный крест, точка, круг, шеврон, комбо «круг + крест». Длина, толщина, зазор, скругление, центральная точка, чёрная обводка, прозрачность, смещение X/Y. Превью с фонами (яркое небо, снег, ночной лес, стена МВК), неограниченные пресеты, экспорт/импорт в строку-код `SLX1;…`, глобальная клавиша `F8`. |
 | 6 | **Коды камер (CCTV Station)** | Справочник кодов камер для Computer Station: большая/малая нефтевышки, космодром, аэропорт, город бандитов, мирный город, купол, паромный терминал. Поиск, фильтр по локации, копирование в один клик, динамические шаблоны подводных лабораторий и ракетной шахты, раздел «Мои камеры». |
-| 7 | **Калькулятор рейда** | Конструктор целей из нескольких позиций (стена/фундамент/потолок, двери, гаражная и двойная двери, оконная решётка, шкаф TC, автотурель, высокая внешняя стена) в материалах Дерево / Камень / Металл / МВК. Расчёт C4, ракет, HV-ракет, сачелей, бобовок, разрывных 5.56 и сводка ресурсов (сера, порох, уголь, ткань, металл, микросхемы). |
-| 8 | **Генетика и скрещивание** | Расчёт родителей для целей `GGGGGG`, `GGGYYY`, `GGGGYY`: до 6 саженцев по 6 генов (G, Y, H, W, X), перебор комбинаций из 2-4 родителей вокруг центрального куста с весами зелёных генов 0.6 и красных 1.0, схема грядки 3×3. |
-| 9 | **Система и Сеть** | **34 твика** в 6 категориях (Процессор и питание, Видеокарта и инпут-лаг, Оперативная память, Службы и телеметрия, Сеть, Интерфейс Windows). У каждого твика - бейдж уровня риска (**Безопасно** / **Умеренно** / **Опасно**), строки «Что делает» и «Побочный эффект / Внимание». Есть фильтр по уровню риска и кнопка «Применить только безопасные твики (Рекомендуется)». Перед включением опасного твика открывается окно подтверждения с описанием изменений в реестре и кнопками «Я понимаю риск, применить (создастся бэкап)» / «Отмена». Встроенный **очиститель кэша ОЗУ (Standby List)** через `NtSetSystemInformation`: текущая загрузка памяти, кнопка «Очистить кэш ОЗУ сейчас» и автоочистка в фоне при занятой памяти более 80%. Авто-экспорт веток реестра в `.reg` и откат одной кнопкой. |
-| 10 | **Очистка и Параметры запуска Steam** | Генератор строки запуска под железо: `-high -cpuCount=N -exThreads=M -gc.buffer B -nolog` (gc.buffer: 1024 для ≤8 ГБ, 2048 для 16 ГБ, 4096 для ≥32 ГБ), пояснение флагов, копирование, безопасная запись в `localconfig.vdf` с проверкой, что Steam закрыт, и бэкапом `localconfig.vdf.backup`. Очистка кэша шейдеров DirectX, NVIDIA/AMD, `%temp%` и логов/крашей Rust с подсчётом освобождённых МБ. |
+| 7 | **Система и Сеть** | **34 твика** в 6 категориях (Процессор и питание, Видеокарта и инпут-лаг, Оперативная память, Службы и телеметрия, Сеть, Интерфейс Windows). У каждого твика - бейдж уровня риска (**Безопасно** / **Умеренно** / **Опасно**), строки «Что делает» и «Побочный эффект / Внимание». Есть фильтр по уровню риска и кнопка «Применить только безопасные твики (Рекомендуется)». Перед включением опасного твика открывается окно подтверждения с описанием изменений в реестре и кнопками «Я понимаю риск, применить (создастся бэкап)» / «Отмена». Встроенный **очиститель кэша ОЗУ (Standby List)** через `NtSetSystemInformation`: текущая загрузка памяти, кнопка «Очистить кэш ОЗУ сейчас» и автоочистка в фоне при занятой памяти более 80%. Авто-экспорт веток реестра в `.reg` и откат одной кнопкой. |
+| 8 | **Очистка и Параметры запуска Steam** | Генератор строки запуска под железо: `-high -cpuCount=N -exThreads=M -gc.buffer B -nolog` (gc.buffer: 1024 для ≤8 ГБ, 2048 для 16 ГБ, 4096 для ≥32 ГБ), пояснение флагов, копирование, безопасная запись в `localconfig.vdf` с проверкой, что Steam закрыт, и бэкапом `localconfig.vdf.backup`. Очистка кэша шейдеров DirectX, NVIDIA/AMD, `%temp%` и логов/крашей Rust с подсчётом освобождённых МБ. |
+
+### Веб-инструменты (RustExplore и Rust Breeder)
+
+Встроенных калькуляторов рейда и генетики в приложении нет: SLopti сфокусирован на FPS, прицеле, растяге экрана, конфигах, кодах камер и системных твиках. В боковом меню, в отдельном компактном блоке **«Веб-инструменты»** над переключателем тем, есть две кнопки с иконкой внешней ссылки:
+
+- **Калькулятор рейда** - открывает в браузере пользователя `https://rustexplore.com` (в статус-баре: `Открыт калькулятор рейда RustExplore в браузере`).
+- **Калькулятор генетики** - открывает в браузере пользователя `https://rustbreeder.com/` (в статус-баре: `Открыт калькулятор скрещивания Rust Breeder в браузере`).
+
+Оба перехода выполняются через `Process.Start(new ProcessStartInfo(url) { UseShellExecute = true })` и не требуют интернета внутри самого приложения.
 
 ### Что входит в 34 твика «Системы и Сети»
 
@@ -34,6 +42,14 @@
 - **Службы и телеметрия:** отключение телеметрии (Умеренно), служб Xbox (Умеренно), службы печати и Fax (Умеренно), «Игровой режим служб» одним нажатием (Опасно).
 - **Сеть:** отключение алгоритма Нейгла (Безопасно), очистка DNS-кэша (Безопасно), отключение Network Throttling Index (Умеренно), сброс Winsock (Умеренно), отключение IPv6 (Умеренно), освобождение резерва QoS (Умеренно).
 - **Интерфейс Windows:** визуальные эффекты «наилучшее быстродействие» (Безопасно), отключение прозрачности и анимации окон (Безопасно), отключение уведомлений и рекламных предложений (Безопасно), отключение фоновых приложений UWP (Умеренно), отключение веб-поиска Bing в Пуске (Безопасно), отключение AutoPlay (Безопасно).
+
+## Автообновление через GitHub Releases
+
+- **Единый источник версии:** версия задаётся в `<Version>` в `SLopti\SLopti.csproj` и `SLopti.Setup\SLopti.Setup.csproj` (по умолчанию `1.0.0`), а `build.ps1` принимает параметр `-Version` и передаёт его в оба проекта. В коде версия читается через `Assembly.GetExecutingAssembly().GetName().Version` (`Core\AppInfo.cs`, `SetupInfo.cs`) и отображается в шапке и статус-баре приложения (`v1.0.0`).
+- **Фоновая проверка:** через 2 секунды после запуска `Services\UpdateService.cs` запрашивает `https://api.github.com/repos/kaampoff/SLopti/releases/latest` (`HttpClient`, `User-Agent: SLopti-Updater`, таймаут 8 секунд), парсит JSON через `System.Text.Json` и сравнивает `tag_name` (без префикса `v`) с текущей версией через `System.Version`.
+- **Плашка обновления:** если на GitHub версия новее, в верхней части окна плавно появляется плашка «Доступна новая версия SLopti vX.X.X», краткий список изменений из `body` релиза и кнопки «Обновить сейчас» и «Позже». Если версия актуальна или нет интернета, фоновая проверка проходит тихо; при ручном нажатии кнопки «Обновления» в шапке статус-бар пишет `У вас установлена актуальная версия` или `Не удалось проверить обновления`.
+- **Установка в один клик:** «Обновить сейчас» находит в `assets` релиза файл `SLopti-Setup.exe` (запасной URL - `https://github.com/kaampoff/SLopti/releases/latest/download/SLopti-Setup.exe`), скачивает его в `%TEMP%\SLopti-Setup-Update.exe` с прогрессом в процентах и мегабайтах, проверяет, что файл существует и его размер больше 1 МБ, запускает `SLopti-Setup-Update.exe --update` и закрывает приложение.
+- **Тихий режим установщика:** `SLopti-Setup.exe --update` (или `--silent`) ждёт завершения процесса `SLopti.exe`, молча распаковывает новый `SLopti.exe` в папку установки (из `InstallDir` в `settings.json`, из пути запущенного процесса или `%LocalAppData%\SLopti`), сохраняя `settings.json`, пресеты прицела и бэкапы, обновляет запись в реестре и автоматически запускает обновлённый `SLopti.exe`.
 
 ## Уровни риска твиков
 
@@ -47,7 +63,7 @@
 - Шрифты: `Segoe UI Variable Text, Golos Text, Segoe UI`; моноширинный - `Cascadia Code, IBM Plex Mono, Consolas` с табличными цифрами.
 - Векторные иконки (Stroke 1.5px) вместо эмодзи.
 - **12 тёмных тем** с переключением в реальном времени (подмена `ResourceDictionary` без перезапуска): Obsidian Rust, Pure OLED, Carbon Emerald, Midnight Cobalt, Stealth Amber, Monochrome Slate, Crimson Tactical, Arctic Cyan, Royal Violet, Sulfur Lime, Copper Sand, Deep Graphite.
-- Нативные WPF-анимации: запуск окна (Opacity 0→1 за 260 мс + масштаб 0.96→1.0 с `CubicEase EaseOut`), микро-анимация отрисовки логотипа, перетекание индикатора вкладок (200 мс `QuinticEase`), переход контента (Opacity + сдвиг по Y на 8px), плавные тумблеры.
+- Нативные WPF-анимации: запуск окна (Opacity 0→1 за 260 мс + масштаб 0.96→1.0 с `CubicEase EaseOut`), микро-анимация отрисовки логотипа, перетекание индикатора вкладок (200 мс `QuinticEase`), переход контента (Opacity + сдвиг по Y на 8px), плавные тумблеры, плавное появление плашки обновления.
 
 ## Безопасность и EAC
 
@@ -68,23 +84,27 @@ SLopti **не делает** следующего:
 2. Запустите установщик, выберите папку (по умолчанию `%LocalAppData%\SLopti`), тему по умолчанию, ярлык на рабочем столе и запуск после установки.
 3. Установщик распакует `SLopti.exe`, создаст ярлык и зарегистрирует программу в «Параметры → Приложения» Windows (издатель `kaampoff`).
 4. Удаление: «Параметры → Приложения → SLopti → Удалить» или `SLopti.exe --uninstall`.
+5. Тихий режим для автообновления: `SLopti-Setup.exe --update` (или `--silent`) - ждёт закрытия `SLopti.exe`, заменяет его и запускает обновлённый.
 
 Для твиков, затрагивающих `HKLM` (схема питания, HAGS, приоритет `RustClient.exe`, `Win32PrioritySeparation`, алгоритм Нейгла, службы, очистка Standby List и другие), нужны права администратора - запустите SLopti от имени администратора или нажмите «Перезапустить от имени администратора» на вкладке «Система и Сеть». Твики `HKCU` (мышь, интерфейс, уведомления, Game Bar) применяются без прав администратора.
 
 ## Сборка из исходников
 
-Требования: Windows 10/11 x64, [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) (`dotnet --list-sdks` должен показать `8.0.x`).
+Требования: Windows 10/11 x64, [.NET 8 SDK](https://download.microsoft.com) - точнее, [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) (`dotnet --list-sdks` должен показать `8.0.x`).
 
 ```powershell
-# из корня репозитория
+# из корня репозитория, версия по умолчанию 1.0.0
 powershell -ExecutionPolicy Bypass -File .\build.ps1
+
+# или с явной версией (передаётся в оба проекта как Version/AssemblyVersion/FileVersion)
+powershell -ExecutionPolicy Bypass -File .\build.ps1 -Version 1.0.0
 ```
 
 Скрипт `build.ps1` выполняет:
 
-1. `dotnet publish` проекта `SLopti` в self-contained single-file (`SLopti.exe`).
+1. `dotnet publish` проекта `SLopti` в self-contained single-file (`SLopti.exe`) с версией из параметра `-Version`.
 2. Встраивание `SLopti.exe` как `EmbeddedResource` в `SLopti.Setup`.
-3. Публикацию `SLopti.Setup` в self-contained single-file.
+3. Публикацию `SLopti.Setup` в self-contained single-file с той же версией.
 4. Копирование готовых файлов в `dist\`: `SLopti.exe` и `SLopti-Setup.exe`.
 
 Быстрая сборка только основного приложения:
@@ -97,20 +117,22 @@ dotnet build .\SLopti\SLopti.csproj -c Release
 
 ```
 SLopti.sln
-build.ps1                  # сборка SLopti.exe → установщик → dist\SLopti-Setup.exe
+build.ps1                  # сборка SLopti.exe → установщик → dist\SLopti-Setup.exe (параметр -Version)
 SLopti\                    # основное WPF-приложение
   App.xaml(.cs)            # запуск, --uninstall, инициализация тем
-  MainWindow.xaml(.cs)     # кастомная рамка, 10 вкладок, статус-бар, хоткеи F8 / Ctrl+Alt+F7, захват клавиш для биндов
+  MainWindow.xaml(.cs)     # кастомная рамка, 8 вкладок, блок «Веб-инструменты», плашка обновления,
+                           # статус-бар, хоткеи F8 / Ctrl+Alt+F7, захват клавиш для биндов
   Styles.xaml              # стили кнопок, полей, скроллбаров, тумблеров и т.д.
   Themes\                  # 12 тем (ResourceDictionary)
   Core\                    # ThemeManager, SettingsStore, BackupService, NativeMethods, Ui, CrosshairSettings,
-                           # KeyNameMapper, ToggleSwitch, IconFactory и др.
+                           # KeyNameMapper, ToggleSwitch, IconFactory, AppInfo, Uninstaller и др.
   Services\                # HardwareService (WMI), SteamService, RustConfigService/IO, RustCvarCatalog (50 параметров),
                            # PvpBindsData (каталог биндов), DisplayService, LaunchOptionsService, TweaksService (34 твика),
-                           # MemoryCleaner (Standby List), CleanupService, CctvData, RaidData, GeneticsEngine, QuickSpecs
+                           # MemoryCleaner (Standby List), CleanupService, CctvData, QuickSpecs, UpdateService (автообновление)
   Pages\                   # DiagnosticsPage, RustConfigPage, PvpBindsPage, StretchedResPage, CrosshairPage,
-                           # CctvPage, RaidCalcPage, GeneticsPage, SystemTweaksPage, CleanupSteamPage
+                           # CctvPage, SystemTweaksPage, CleanupSteamPage
 SLopti.Setup\              # кастомный WPF-установщик (560×380) с вшитым SLopti.exe
+                           # SetupInfo.cs (версия из сборки), SilentUpdater.cs (режим --update / --silent)
 docs\                      # промо-сайт для GitHub Pages (index.html, styles.css, app.js)
 dist\                      # результат сборки (SLopti.exe, SLopti-Setup.exe) - не коммитится
 ```
@@ -119,6 +141,7 @@ dist\                      # результат сборки (SLopti.exe, SLopti
 
 - C# 12 / .NET 8 (`net8.0-windows`), WPF, `WindowChrome`
 - `System.Management` (WMI), `Microsoft.Win32.Registry`, WinAPI P/Invoke (`user32`, `kernel32`, `advapi32`, `ntdll`), `powercfg`, `netsh`, `sc.exe`, `reg.exe`, PowerShell для `Disable-MMAgent`
+- `HttpClient` + `System.Text.Json` для автообновления через GitHub Releases API
 - `System.Text.Json` для настроек (`%LocalAppData%\SLopti\settings.json`)
 - Промо-сайт: чистый HTML5 + CSS3 + Vanilla JS, шрифты Golos Text и IBM Plex Mono (Google Fonts)
 

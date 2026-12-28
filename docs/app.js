@@ -171,44 +171,6 @@
     }
 
     /* ============================================================
-       Данные: рейд-калькулятор
-       ============================================================ */
-    const RAID_TARGETS = ['Стена / фундамент / потолок', 'Обычная дверь', 'Гаражная дверь', 'Двойная дверь',
-        'Оконная решётка', 'Шкаф с инструментами (TC)', 'Автотурель', 'Высокая внешняя стена'];
-    const RAID_MATS = ['Дерево', 'Камень', 'Металл', 'МВК / Армор'];
-    const RAID_HP = [
-        [250, 500, 750, 2000],
-        [200, 250, 250, 800],
-        [750, 1000, 1500, 1500],
-        [400, 500, 500, 800],
-        [150, 200, 250, 500],
-        [250, 250, 250, 500],
-        [300, 400, 500, 500],
-        [500, 750, 1000, 1500]
-    ];
-    const EXPLOSIVES = [
-        { name: 'C4', dmg: 550, sulfur: 2100, gunpowder: 200, charcoal: 4000, cloth: 5, metal: 200, circuits: 2 },
-        { name: 'Ракета', dmg: 275, sulfur: 1400, gunpowder: 140, charcoal: 2800, cloth: 0, metal: 0, circuits: 0 },
-        { name: 'Скоростная ракета (HV)', dmg: 337, sulfur: 700, gunpowder: 70, charcoal: 1400, cloth: 0, metal: 0, circuits: 0 },
-        { name: 'Сачель', dmg: 50, sulfur: 480, gunpowder: 48, charcoal: 960, cloth: 0, metal: 0, circuits: 0 },
-        { name: 'Бобовка', dmg: 22, sulfur: 60, gunpowder: 6, charcoal: 120, cloth: 0, metal: 0, circuits: 0 },
-        { name: 'Разрывные 5.56', dmg: 7.5, sulfur: 55, gunpowder: 5, charcoal: 100, cloth: 0, metal: 5, circuits: 0 }
-    ];
-
-    const raid = { target: 0, mat: 2, qty: '1', resIdx: 0, items: [{ target: 0, mat: 2, qty: 1 }] };
-
-    function raidTotals() {
-        return EXPLOSIVES.map((e) => {
-            let count = 0;
-            raid.items.forEach((it) => {
-                const hp = RAID_HP[it.target][it.mat];
-                count += Math.ceil(hp / e.dmg) * it.qty;
-            });
-            return count;
-        });
-    }
-
-    /* ============================================================
        Прицел: SVG-превью
        ============================================================ */
     const crossState = { type: 'cross', color: '#FFFFFF' };
@@ -523,89 +485,6 @@ mesh.quality "100"</pre>
         </div>`;
     }
 
-    function panelRaid() {
-        const targetOpts = RAID_TARGETS.map((t, i) => `<option value="${i}"${i === raid.target ? ' selected' : ''}>${escapeHtml(t)}</option>`).join('');
-        const matOpts = RAID_MATS.map((m, i) => `<option value="${i}"${i === raid.mat ? ' selected' : ''}>${escapeHtml(m)}</option>`).join('');
-        const resOpts = EXPLOSIVES.map((e, i) => `<option value="${i}"${i === raid.resIdx ? ' selected' : ''}>${escapeHtml(e.name)}</option>`).join('');
-
-        const itemsHtml = raid.items.length
-            ? raid.items.map((it, idx) => {
-                const hp = RAID_HP[it.target][it.mat];
-                return `<div class="mk-list-row"><span>${escapeHtml(RAID_TARGETS[it.target])} · ${escapeHtml(RAID_MATS[it.mat])} ×${it.qty} <span class="mk-mono" style="color:var(--m-dim)">· ${hp} HP</span></span>` +
-                    `<button type="button" class="mk-copy" data-raid-remove="${idx}">Убрать</button></div>`;
-            }).join('')
-            : '<div class="mk-empty">Список пуст. Добавьте первую цель - расчёт появится ниже.</div>';
-
-        const totals = raidTotals();
-        const rows = EXPLOSIVES.map((e, i) =>
-            `<div class="mk-kv"><span>${escapeHtml(e.name)}</span><span style="color:var(--m-accent);font-weight:600">${raid.items.length ? fmt(totals[i]) : '0'}</span></div>`).join('');
-
-        const ex = EXPLOSIVES[raid.resIdx];
-        const cnt = raid.items.length ? totals[raid.resIdx] : 0;
-        const resRows = [
-            ['Сера', cnt * ex.sulfur], ['Порох', cnt * ex.gunpowder], ['Уголь', cnt * ex.charcoal],
-            ['ТНК (ткань)', cnt * ex.cloth], ['Металл', cnt * ex.metal], ['Микросхемы', cnt * ex.circuits]
-        ].map(([label, v]) => `<div class="mk-kv"><span>${label}</span><span>${fmt(v)}</span></div>`).join('');
-
-        return `
-        <div class="mk-h1">Калькулятор рейда (взрывчатка)</div>
-        <div class="mk-sub">Конструктор целей из нескольких позиций: прочность по материалам и расчёт C4, ракет, HV-ракет, сачелей, бобовок и разрывных 5.56 + сводка ресурсов. Попробуйте добавить цель.</div>
-        <div class="mk-card">
-            <div class="mk-toolbar" style="margin-bottom:0;">
-                <select class="mk-select" id="mkRaidTarget" style="width:auto;min-width:190px;" aria-label="Цель">${targetOpts}</select>
-                <select class="mk-select" id="mkRaidMat" style="width:auto;min-width:120px;" aria-label="Материал">${matOpts}</select>
-                <input class="mk-input" id="mkRaidQty" style="width:56px;" value="${escapeHtml(String(raid.qty))}" inputmode="numeric" aria-label="Количество">
-                <button type="button" class="mk-btn mk-btn-primary is-clickable" id="mkRaidAdd">Добавить в список</button>
-            </div>
-            <div class="mk-list" style="margin-top:10px;">${itemsHtml}</div>
-        </div>
-        <div class="mk-cols">
-            <div class="mk-card">
-                <div class="mk-card-title">Необходимая взрывчатка</div>
-                ${rows}
-            </div>
-            <div class="mk-card">
-                <div class="mk-card-title">Итоговая сводка ресурсов</div>
-                <div class="mk-toolbar" style="margin-bottom:6px;">
-                    <span style="font-size:11.5px;color:var(--m-muted)">Считать для:</span>
-                    <select class="mk-select" id="mkRaidRes" style="width:auto;min-width:150px;" aria-label="Тип взрывчатки">${resOpts}</select>
-                </div>
-                ${resRows}
-            </div>
-        </div>`;
-    }
-
-    function geneHtml(str) {
-        return str.split('').map((c) => `<span class="${'GYH'.includes(c) ? 'mk-g' : 'mk-x'}">${c}</span>`).join('');
-    }
-
-    function panelGenetics() {
-        return `
-        <div class="mk-h1">Генетика и скрещивание (Crossbreeding)</div>
-        <div class="mk-sub">Калькулятор выведения идеальных генов для конопли, ягод, картофеля и тыквы. Вес генов: зелёные G / Y / H - 0.6, красные W / X - 1.0. Цель: <b class="mk-mono" style="color:var(--m-text)">GGGYYY</b>.</div>
-        <div class="mk-card">
-            <div class="mk-card-title">Мои саженцы (2-6 слотов)</div>
-            <div class="mk-kv"><span>Саженец 1</span><span><span class="mk-bed-genes">${geneHtml('GGGGYY')}</span></span></div>
-            <div class="mk-kv"><span>Саженец 2</span><span><span class="mk-bed-genes">${geneHtml('GYYYYY')}</span></span></div>
-            <div class="mk-kv"><span>Саженец 3</span><span><span class="mk-bed-genes">${geneHtml('GGGYYY')}</span></span></div>
-        </div>
-        <div class="mk-card" style="margin-bottom:0;">
-            <div class="mk-card-title">Лучшая схема · совпадение 100% · стабильность 67%</div>
-            <div class="mk-bed">
-                <div class="mk-bed-cell is-empty"></div>
-                <div class="mk-bed-cell"><span><span class="mk-bed-cap">Саженец 1</span><span class="mk-bed-genes">${geneHtml('GGGGYY')}</span></span></div>
-                <div class="mk-bed-cell is-empty"></div>
-                <div class="mk-bed-cell"><span><span class="mk-bed-cap">Саженец 2</span><span class="mk-bed-genes">${geneHtml('GYYYYY')}</span></span></div>
-                <div class="mk-bed-cell is-center"><span><span class="mk-bed-cap">Потомок</span><span class="mk-bed-genes" style="font-size:14px">${geneHtml('GGGYYY')}</span></span></div>
-                <div class="mk-bed-cell"><span><span class="mk-bed-cap">Саженец 3</span><span class="mk-bed-genes">${geneHtml('GGGYYY')}</span></span></div>
-                <div class="mk-bed-cell is-empty"></div>
-                <div class="mk-bed-cell is-empty"></div>
-                <div class="mk-bed-cell is-empty"></div>
-            </div>
-            <div class="mk-note">Центральный саженец получает комбинацию генов родителей. В приложении перебираются все комбинации из 2-4 родителей и показываются три лучших варианта.</div>
-        </div>`;
-    }
-
     function panelSteam() {
         const launch = '-high -cpuCount=6 -exThreads=12 -gc.buffer 2048 -nolog';
         const cleanRows = [
@@ -650,8 +529,6 @@ mesh.quality "100"</pre>
         stretch: panelStretch,
         crosshair: panelCrosshair,
         cctv: panelCctv,
-        raid: panelRaid,
-        genetics: panelGenetics,
         tweaks: panelTweaks,
         steam: panelSteam
     };
@@ -662,8 +539,6 @@ mesh.quality "100"</pre>
         stretch: 'Растяг экрана',
         crosshair: 'Прицел',
         cctv: 'Коды камер',
-        raid: 'Калькулятор рейда',
-        genetics: 'Генетика',
         tweaks: 'Система и Сеть',
         steam: 'Очистка и Steam'
     };
@@ -694,24 +569,6 @@ mesh.quality "100"</pre>
                 });
             }
         }
-        if (key === 'raid') {
-            const t = $('#mkRaidTarget', mkContent);
-            const m = $('#mkRaidMat', mkContent);
-            const q = $('#mkRaidQty', mkContent);
-            const add = $('#mkRaidAdd', mkContent);
-            const res = $('#mkRaidRes', mkContent);
-            if (t) t.addEventListener('change', () => { raid.target = parseInt(t.value, 10) || 0; });
-            if (m) m.addEventListener('change', () => { raid.mat = parseInt(m.value, 10) || 0; });
-            if (q) q.addEventListener('input', () => { raid.qty = q.value; });
-            if (res) res.addEventListener('change', () => { raid.resIdx = parseInt(res.value, 10) || 0; renderTab('raid'); });
-            if (add) add.addEventListener('click', () => {
-                const qty = Math.max(1, Math.min(99, parseInt(raid.qty, 10) || 1));
-                raid.items.push({ target: raid.target, mat: raid.mat, qty });
-                raid.qty = '1';
-                renderTab('raid');
-                setStatus('Рейд: добавлена цель ' + RAID_TARGETS[raid.target] + ' ×' + qty);
-            });
-        }
     }
 
     function renderTab(key) {
@@ -727,7 +584,7 @@ mesh.quality "100"</pre>
         setStatus('Раздел: ' + (TAB_TITLES[btn.dataset.tab] || ''));
     }));
 
-    /* Делегирование: копирование и удаление целей рейда */
+    /* Делегирование: копирование в буфер обмена */
     mkContent.addEventListener('click', (e) => {
         const copyBtn = e.target.closest('[data-copy]');
         if (copyBtn) {
@@ -738,16 +595,6 @@ mesh.quality "100"</pre>
                 setStatus('Скопировано в буфер обмена: ' + text);
                 setTimeout(() => { copyBtn.textContent = original; }, 1100);
             });
-            return;
-        }
-        const removeBtn = e.target.closest('[data-raid-remove]');
-        if (removeBtn) {
-            const idx = parseInt(removeBtn.dataset.raidRemove, 10);
-            if (!Number.isNaN(idx) && raid.items[idx]) {
-                raid.items.splice(idx, 1);
-                renderTab('raid');
-                setStatus('Рейд: цель убрана из списка');
-            }
         }
     });
 

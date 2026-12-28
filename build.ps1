@@ -1,8 +1,14 @@
 # SLopti build script (ASCII-only for Windows PowerShell 5.1 compatibility)
 # Builds SLopti.exe (self-contained single-file), embeds it into SLopti.Setup and puts SLopti-Setup.exe into dist\
+# Single source of the app version: -Version parameter (default 1.0.0), passed to both projects
+param([string]$Version = '1.0.0')
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $root
+
+if ($Version -notmatch '^\d+\.\d+\.\d+(\.\d+)?$') { throw "Invalid version '$Version'. Expected format: 1.0.0" }
+$asmVersion = if ($Version.Split('.').Count -eq 3) { "$Version.0" } else { $Version }
+$versionProps = @("-p:Version=$Version", "-p:AssemblyVersion=$asmVersion", "-p:FileVersion=$asmVersion", "-p:InformationalVersion=$Version")
 
 $configuration = 'Release'
 $rid = 'win-x64'
@@ -16,7 +22,7 @@ if (Test-Path $publishApp) { Remove-Item $publishApp -Recurse -Force }
 if (Test-Path $publishSetup) { Remove-Item $publishSetup -Recurse -Force }
 dotnet publish (Join-Path $root 'SLopti\SLopti.csproj') -c $configuration -r $rid --self-contained true `
     -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true `
-    -p:DebugType=none -p:DebugSymbols=false -p:PublishReadyToRun=false -o $publishApp --nologo -v q
+    -p:DebugType=none -p:DebugSymbols=false -p:PublishReadyToRun=false @versionProps -o $publishApp --nologo -v q
 if ($LASTEXITCODE -ne 0) { throw 'SLopti publish failed' }
 
 $appExe = Join-Path $publishApp 'SLopti.exe'
@@ -29,7 +35,7 @@ Copy-Item $appExe (Join-Path $resourcesDir 'SLopti.exe') -Force
 Write-Host '==> [3/4] Publish SLopti.Setup (self-contained single-file)...' -ForegroundColor Cyan
 dotnet publish (Join-Path $root 'SLopti.Setup\SLopti.Setup.csproj') -c $configuration -r $rid --self-contained true `
     -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true `
-    -p:DebugType=none -p:DebugSymbols=false -p:PublishReadyToRun=false -o $publishSetup --nologo -v q
+    -p:DebugType=none -p:DebugSymbols=false -p:PublishReadyToRun=false @versionProps -o $publishSetup --nologo -v q
 if ($LASTEXITCODE -ne 0) { throw 'SLopti.Setup publish failed' }
 
 $setupExe = Get-ChildItem $publishSetup -Filter '*.exe' | Select-Object -First 1

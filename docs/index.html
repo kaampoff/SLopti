@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>SLopti - безопасный оптимизатор и PvP/PvE-инструментарий для Rust</title>
-    <meta name="description" content="SLopti - безопасный оптимизатор Rust: диагностика железа, тюнинг client.cfg, растяг экрана, конструктор прицела, коды камер, рейд-калькулятор, генетика и параметры запуска Steam. EAC Safe.">
+    <meta name="description" content="SLopti - безопасный оптимизатор Rust: диагностика железа, 50+ параметров client.cfg, PvP-бинды, растяг экрана, конструктор прицела, коды камер, 34 твика с уровнями риска, автообновление и переход в RustExplore и Rust Breeder. EAC Safe.">
     <meta name="theme-color" content="#09090B">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -47,10 +47,10 @@
             </div>
             <h1>Больше FPS в Rust.<br>Ноль вмешательства в игру.</h1>
             <p class="hero-lead">
-                SLopti - безопасный оптимизатор и полный набор PvP- и фермерских инструментов для Rust: диагностика железа,
-                50+ параметров <span class="mono">client.cfg</span> с понятными описаниями, конструктор PvP-биндов для <span class="mono">keys.cfg</span>,
-                34 системных твика с уровнями риска Безопасно / Умеренно / Опасно и очиститель кэша ОЗУ Standby List.
-                Плюс растяг экрана, прицел, коды камер CCTV, рейд-калькулятор, генетика и параметры запуска Steam.
+                SLopti - безопасный оптимизатор для Rust, сфокусированный на FPS, прицеле, растяге экрана, конфигах, кодах камер и системных твиках:
+                диагностика железа, 50+ параметров <span class="mono">client.cfg</span> с понятными описаниями, конструктор PvP-биндов для <span class="mono">keys.cfg</span>,
+                34 системных твика с уровнями риска Безопасно / Умеренно / Опасно, очиститель кэша ОЗУ Standby List и параметры запуска Steam.
+                Для расчёта рейдов и генов в меню есть мгновенный переход в RustExplore и Rust Breeder, а обновления приходят прямо из GitHub.
                 Приложение не читает и не изменяет память <span class="mono">RustClient.exe</span> - никаких инжектов, хуков и макросов стрельбы.
             </p>
             <div class="hero-actions">
@@ -68,7 +68,7 @@
             </div>
 
             <div class="stats reveal">
-                <div class="stat"><div class="stat-value mono">10</div><div class="stat-label">модулей в одном окне</div></div>
+                <div class="stat"><div class="stat-value mono">8</div><div class="stat-label">модулей в одном окне</div></div>
                 <div class="stat"><div class="stat-value mono">12</div><div class="stat-label">тёмных тем в реальном времени</div></div>
                 <div class="stat"><div class="stat-value mono">50+</div><div class="stat-label">игровых параметров client.cfg</div></div>
                 <div class="stat"><div class="stat-value mono">0</div><div class="stat-label">обращений к памяти RustClient.exe</div></div>
@@ -153,20 +153,17 @@
                                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M3 8 H8 L10 5 H14 L16 8 H21 V19 H3 Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.3" stroke="currentColor" stroke-width="1.5"/></svg>
                                 <span>Коды камер</span>
                             </button>
-                            <button class="mk-nav-item" data-tab="raid" type="button">
-                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.5"/><path d="M12 8 V5 M12 4 L14.5 3 M9.5 6.5 L7 4 M14.5 6.5 L17 4 M7 19 H17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                                <span>Калькулятор рейда</span>
-                            </button>
-                            <button class="mk-nav-item" data-tab="genetics" type="button">
-                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M5 19 C5 11 11 5 19 5 C19 13 14 19 5 19 Z M5 19 C8 15 11 12 15 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                                <span>Генетика</span>
-                            </button>
                             <button class="mk-nav-item" data-tab="steam" type="button">
                                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M14 4 L20 10 M13 7 L6 14 C5 15 5 17 6 18 C7 19 9 19 10 18 L17 11 M9 11 L13 15 M19 15 V20 M16.5 17.5 H21.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
                                 <span>Очистка и Steam</span>
                             </button>
                         </nav>
                         <div class="mk-side-bottom">
+                            <div class="mk-webtools">
+                                <span class="mk-side-label mono">ВЕБ-ИНСТРУМЕНТЫ</span>
+                                <a class="mk-webtool" href="https://rustexplore.com" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" aria-hidden="true"><path d="M10 5 H5 V19 H19 V14 M14 4 H20 V10 M20 4 L11 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Калькулятор рейда</span></a>
+                                <a class="mk-webtool" href="https://rustbreeder.com/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" aria-hidden="true"><path d="M10 5 H5 V19 H19 V14 M14 4 H20 V10 M20 4 L11 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Калькулятор генетики</span></a>
+                            </div>
                             <label class="mk-side-label mono" for="mkThemeSelect">ТЕМА ОФОРМЛЕНИЯ</label>
                             <select id="mkThemeSelect" class="mk-select" aria-label="Тема оформления">
                                 <option value="ObsidianRust">Obsidian Rust</option>
@@ -194,7 +191,7 @@
                     <span class="mk-status-right mono">SLopti v1.0.0 · kaampoff · EAC Safe</span>
                 </div>
             </div>
-            <p class="mockup-hint">Это интерактивная демонстрация интерфейса: данные в мокапе примерные, а реальное приложение считывает ваше железо через WMI. Вкладка «PvP-бинды», 12 тем, рейд-калькулятор и поиск камер работают прямо здесь.</p>
+            <p class="mockup-hint">Это интерактивная демонстрация интерфейса: данные в мокапе примерные, а реальное приложение считывает ваше железо через WMI. Вкладка «PvP-бинды», 12 тем и поиск камер работают прямо здесь. Кнопки «Калькулятор рейда» и «Калькулятор генетики» в меню открывают RustExplore и Rust Breeder в новой вкладке.</p>
         </div>
     </section>
 
@@ -203,8 +200,8 @@
         <div class="wrap">
             <div class="section-head reveal">
                 <span class="kicker mono">Модули</span>
-                <h2>Десять модулей - один инструмент</h2>
-                <p>Всё, что нужно для комфортной игры и фермы, собрано в одном лёгком WPF-приложении с единой дизайн-системой. У каждого твика и параметра - человеческое описание и честное предупреждение о последствиях.</p>
+                <h2>Восемь модулей - один инструмент</h2>
+                <p>SLopti сфокусирован на FPS, прицеле, растяге экрана, конфигах, кодах камер и системных твиках. Для расчёта рейдов и генов в боковом меню есть блок «Веб-инструменты» с мгновенным переходом в RustExplore и Rust Breeder. У каждого твика и параметра - человеческое описание и честное предупреждение о последствиях.</p>
             </div>
 
             <div class="bento">
@@ -251,17 +248,10 @@
                 </article>
 
                 <article class="bento-card reveal">
-                    <div class="bento-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.5"/><path d="M12 8 V5 M12 4 L14.5 3 M9.5 6.5 L7 4 M14.5 6.5 L17 4 M7 19 H17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-                    <h3>Калькулятор рейда</h3>
-                    <p>Конструктор целей из нескольких позиций: стена/фундамент/потолок, двери, гаражная и двойная двери, оконная решётка, шкаф (TC), автотурель, высокая внешняя стена - в четырёх материалах. Расчёт C4, ракет, HV-ракет, сачелей, бобовок и разрывных 5.56 плюс сводка ресурсов: сера, порох, уголь, ткань, металл, микросхемы.</p>
-                    <div class="chips"><span class="chip mono">6 типов взрывчатки</span><span class="chip mono">ресурсы</span></div>
-                </article>
-
-                <article class="bento-card reveal">
-                    <div class="bento-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none"><path d="M5 19 C5 11 11 5 19 5 C19 13 14 19 5 19 Z M5 19 C8 15 11 12 15 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-                    <h3>Генетика и скрещивание</h3>
-                    <p>Подбор родителей для целей <span class="mono">GGGGGG</span>, <span class="mono">GGGYYY</span> и <span class="mono">GGGGYY</span>. Шесть саженцев по шесть генов (G, Y, H, W, X) с цветовой индикацией, перебор комбинаций из 2-4 родителей вокруг центрального куста с учётом весов: зелёные гены 0.6, красные 1.0. Наглядная схема грядки 3×3.</p>
-                    <div class="chips"><span class="chip mono">2-4 родителя</span><span class="chip mono">схема 3×3</span></div>
+                    <div class="bento-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none"><path d="M10 5 H5 V19 H19 V14 M14 4 H20 V10 M20 4 L11 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                    <h3>Веб-инструменты: RustExplore и Rust Breeder</h3>
+                    <p>SLopti сфокусирован на FPS, прицеле, растяге экрана, конфигах, кодах камер и системных твиках. Для расчёта рейдов и генов в боковом меню есть отдельный блок «Веб-инструменты»: кнопка «Калькулятор рейда» открывает в браузере RustExplore, а «Калькулятор генетики» - Rust Breeder. Проверенные внешние сервисы всегда под рукой и не нагружают приложение.</p>
+                    <div class="chips"><a class="chip chip-link mono" href="https://rustexplore.com" target="_blank" rel="noopener">RustExplore: рейды</a><a class="chip chip-link mono" href="https://rustbreeder.com/" target="_blank" rel="noopener">Rust Breeder: генетика</a></div>
                 </article>
 
                 <article class="bento-card reveal">
@@ -326,7 +316,7 @@
             <div class="faq reveal">
                 <details open>
                     <summary>SLopti - это чит?</summary>
-                    <p>Нет. SLopti - системная утилита: она читает характеристики ПК через WMI, меняет настройки Windows (разрешение экрана, реестр, схему питания), редактирует пользовательские конфиги Rust и показывает справочную информацию (коды камер, таблицы рейдов, генетика). Ни один модуль не читает и не изменяет память <span class="mono">RustClient.exe</span> и не автоматизирует игровые действия.</p>
+                    <p>Нет. SLopti - системная утилита: она читает характеристики ПК через WMI, меняет настройки Windows (разрешение экрана, реестр, схему питания), редактирует пользовательские конфиги Rust и показывает справочную информацию (коды камер, параметры запуска Steam). Ни один модуль не читает и не изменяет память <span class="mono">RustClient.exe</span> и не автоматизирует игровые действия.</p>
                 </details>
                 <details>
                     <summary>Забанят ли аккаунт за использование SLopti?</summary>
@@ -345,8 +335,12 @@
                     <p><b>Безопасно</b> (зелёный) - не влияет на стабильность Windows и безопасность данных, можно включать всем: схема питания, Game Bar, очистка кэша, <span class="mono">gc.buffer</span>. <b>Умеренно</b> (янтарный) - меняет поведение системы или отключает второстепенные функции: например, служба печати перестанет работать до возврата, а сжатие памяти лучше не выключать при 8 ГБ ОЗУ. <b>Опасно</b> (красный) - глубокие правки с серьёзными побочными эффектами: отключение митигаций Spectre/Meltdown снижает аппаратную защиту процессора от уязвимостей. Перед применением опасного твика SLopti показывает окно подтверждения с описанием изменений в реестре и создаёт резервную копию веток реестра (.reg).</p>
                 </details>
                 <details>
-                    <summary>Какие значения используются в рейд-калькуляторе?</summary>
-                    <p>Прочность целей и стоимость взрывчатки соответствуют актуальной на момент релиза таблице Rust. После крупных патчей значения могут меняться - проверяйте калькулятор на актуальность.</p>
+                    <summary>Где калькуляторы рейда и генетики?</summary>
+                    <p>В самом приложении их нет: SLopti сфокусирован на FPS, прицеле, растяге экрана, конфигах, кодах камер и системных твиках. В боковом меню есть блок «Веб-инструменты»: кнопка «Калькулятор рейда» открывает в браузере RustExplore (<a href="https://rustexplore.com" target="_blank" rel="noopener">rustexplore.com</a>), а «Калькулятор генетики» - Rust Breeder (<a href="https://rustbreeder.com/" target="_blank" rel="noopener">rustbreeder.com</a>).</p>
+                </details>
+                <details>
+                    <summary>Как SLopti обновляется?</summary>
+                    <p>Приложение само проверяет GitHub Releases через 2 секунды после запуска. Если вышла новая версия, вверху окна появляется плашка «Доступна новая версия SLopti» с кратким списком изменений и кнопками «Обновить сейчас» и «Позже». Кнопка «Обновить сейчас» скачивает установщик с прогрессом в процентах и мегабайтах, запускает его в тихом режиме <span class="mono">--update</span>, тот заменяет <span class="mono">SLopti.exe</span> и перезапускает приложение - настройки, пресеты и бэкапы сохраняются. Проверить обновления вручную можно кнопкой «Обновления» в шапке окна.</p>
                 </details>
                 <details>
                     <summary>Где исходный код и как сообщить об ошибке?</summary>

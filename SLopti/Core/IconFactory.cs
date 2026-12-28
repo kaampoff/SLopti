@@ -40,7 +40,8 @@ public static class IconFactory
         ["download"] = "M12 4 V15 M7.5 10.5 L12 15 L16.5 10.5 M5 19 H19",
         ["play"] = "M7 4.5 L19 12 L7 19.5 Z",
         ["about"] = "M12 3 A9 9 0 1 0 12.01 3 M12 8 V8.2 M12 11 V16",
-        ["keyboard"] = "M3 7 H21 V17 H3 Z M6 10 H7.5 M10 10 H11.5 M14 10 H15.5 M18 10 H18.5 M7 14 H17"
+        ["keyboard"] = "M3 7 H21 V17 H3 Z M6 10 H7.5 M10 10 H11.5 M14 10 H15.5 M18 10 H18.5 M7 14 H17",
+        ["external"] = "M10 5 H5 V19 H19 V14 M14 4 H20 V10 M20 4 L11 13"
     };
 
     public static Geometry GetGeometry(string name)
