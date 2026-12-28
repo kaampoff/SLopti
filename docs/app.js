@@ -252,15 +252,17 @@
     function panelConfig() {
         const tabs = ['Пресеты', 'Потоки и память', 'Графика и LOD', 'Освещение и эффекты', 'Звук, сеть и камера', 'Весь client.cfg'];
         const tabChips = tabs.map((t, i) => `<span class="mk-chip${i === 1 ? ' is-active' : ''}">${t}</span>`).join('');
-        const param = (key, title, pct, value, desc) => `
+        const param = (key, title, pct, value, desc, nowVal, afterVal) => `
             <div class="mk-param-row">
                 <div class="mk-param-head"><span class="mk-mono mk-param-key">${key}</span><span class="mk-param-title">${title}</span></div>
                 <div class="mk-slider" style="grid-template-columns:1fr 38px;"><div class="bar"><i style="width:${pct}%"></i><b style="left:${pct}%"></b></div><span class="val">${value}</span></div>
                 <div class="mk-param-desc">${desc}</div>
+                <div class="mk-mono" style="font-size:11px;color:var(--m-muted);margin-top:4px;">Сейчас в client.cfg: ${nowVal}</div>
+                <div class="mk-mono" style="font-size:11px;color:var(--m-accent);margin-top:1px;">После сохранения: ${afterVal}</div>
             </div>`;
         return `
         <div class="mk-h1">Конфигуратор Rust</div>
-        <div class="mk-sub">50+ параметров client.cfg на подвкладках, 3 пресета и raw-редактор всего файла. У каждого параметра - описание влияния на FPS и картинку.</div>
+        <div class="mk-sub">50+ параметров client.cfg на подвкладках, 3 пресета и raw-редактор всего файла. У каждого параметра - описание влияния на FPS и картинку и превью «Сейчас в client.cfg -> После сохранения».</div>
         <div class="mk-card">
             <div class="mk-kv"><span>Папка Rust</span><span>C:\\SteamLibrary\\steamapps\\common\\Rust</span></div>
             <div class="mk-kv"><span>client.cfg</span><span>найден · резервная копия перед каждой записью</span></div>
@@ -268,10 +270,16 @@
         <div class="mk-chips" style="margin-bottom:10px;">${tabChips}</div>
         <div class="mk-card">
             <div class="mk-card-title">Потоки и память · 8 параметров</div>
-            ${param('gc.buffer', 'Буфер сборщика мусора', 50, '2048', 'Больший буфер реже запускает сборку мусора - меньше микрофризов. 1024 для 8 ГБ ОЗУ, 2048 для 16 ГБ, 4096 для 32 ГБ.')}
-            ${param('graphics.fov', 'Угол обзора (FOV)', 100, '90', '90 - максимальный обзор для PvP. Меньше 90 - картинка крупнее, но периферия хуже видна.')}
-            ${param('graphics.vm_fov_scale', 'Масштаб рук и оружия', 35, '0.6', 'Меньше 1 - оружие компактнее и не закрывает пол-экрана. 0.5-0.7 - популярный PvP-вариант.')}
-            ${param('client.headlerp', 'Возврат головы после Alt-осмотра', 25, '3', 'Чем меньше значение, тем быстрее камера возвращается за спину. 2-4 - для PvP.')}
+            ${param('gc.buffer', 'Буфер сборщика мусора', 50, '2048', 'Больший буфер реже запускает сборку мусора - меньше микрофризов. 1024 для 8 ГБ ОЗУ, 2048 для 16 ГБ, 4096 для 32 ГБ.', '2000 МБ (для 16 ГБ ОЗУ)', '2048 МБ - для 16 ГБ ОЗУ')}
+            ${param('graphics.fov', 'Угол обзора (FOV)', 100, '90', '90 - максимальный обзор для PvP. Меньше 90 - картинка крупнее, но периферия хуже видна.', '90', 'без изменений (90)')}
+            ${param('graphics.vm_fov_scale', 'Масштаб рук и оружия', 35, '0.6', 'Меньше 1 - оружие компактнее и не закрывает пол-экрана. 0.5-0.7 - популярный PvP-вариант.', '1', '0.6')}
+            ${param('client.headlerp', 'Возврат головы после Alt-осмотра', 25, '3', 'Чем меньше значение, тем быстрее камера возвращается за спину. 2-4 - для PvP.', '8', '3')}
+        </div>
+        <div class="mk-card">
+            <div class="mk-card-title">Графика и LOD · примеры с превью «Сейчас -> После сохранения»</div>
+            ${param('graphics.quality', 'Общее качество графики', 30, '2 - сбалансированное', 'Главный переключатель качества. 0 - максимум FPS, 2 - баланс, 4-6 - красивая картинка.', '3 - среднее', '0 - минимальное (максимум FPS)')}
+            ${param('tree.quality', 'Деревья, %', 13, '25', 'Детализация и плотность деревьев. 25-50 повышает FPS в лесах и не мешает замечать противников.', '100', '25')}
+            ${param('graphics.lodbias', 'Смещение LOD', 8, '0.25', 'Когда объекты переходят на упрощённую модель. Больше 1 - сильнее упрощение на дистанции (выше FPS), меньше - дольше держится детальная модель.', '1', '0.5')}
         </div>
         <div class="mk-grid-3">
             <div class="mk-preset">

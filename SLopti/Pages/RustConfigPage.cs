@@ -17,6 +17,9 @@ public class RustConfigPage : PageBase
     private readonly Dictionary<string, FrameworkElement> _panels = new();
     private readonly Dictionary<string, Func<string>> _getters = new();
     private readonly Dictionary<string, Action<string>> _setters = new();
+    private readonly Dictionary<string, string> _baseline = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, bool> _baselinePresent = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, (CvarDef def, TextBlock nowText, TextBlock afterText)> _previewRows = new(StringComparer.OrdinalIgnoreCase);
 
     // Raw-редактор
     private readonly StackPanel _rawRows = new();
@@ -157,15 +160,16 @@ public class RustConfigPage : PageBase
             "effects" => "Тени, вода и постобработка. Здесь обычно скрыта основная часть нагрузки на видеокарту.",
             _ => "Звук, сеть и клиентские настройки камеры."
         };
-        var intro = Ui.Sub($"{hint} Параметров в разделе: {defs.Count}.");
+        var intro = Ui.Sub($"{hint} Параметров в разделе: {defs.Count}. Под каждым контролом видно, что сейчас в client.cfg и что будет после сохранения.");
         intro.Margin = new Thickness(0, 0, 0, 8);
+        intro.TextWrapping = TextWrapping.Wrap;
         panel.Children.Add(intro);
 
         foreach (var def in defs)
         {
-            var row = new Grid { Margin = new Thickness(0, 5, 0, 5) };
-            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(210) });
-            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(260) });
+            var row = new Grid { Margin = new Thickness(0, 6, 0, 6) };
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(200) });
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(330) });
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
             var left = new StackPanel();
@@ -176,14 +180,28 @@ public class RustConfigPage : PageBase
             Grid.SetColumn(left, 0);
             row.Children.Add(left);
 
+            // Контрол + превью «Сейчас в client.cfg -> После сохранения»
+            var editorPanel = new StackPanel { Margin = new Thickness(0, 0, 10, 0) };
             var editor = BuildEditor(def);
             editor.HorizontalAlignment = HorizontalAlignment.Left;
             editor.VerticalAlignment = VerticalAlignment.Center;
-            Grid.SetColumn(editor, 1);
-            row.Children.Add(editor);
+            editorPanel.Children.Add(editor);
+
+            var nowLine = Ui.Mono("Сейчас в client.cfg: …", 10.5, "Brush.Muted");
+            nowLine.TextWrapping = TextWrapping.Wrap;
+            nowLine.Margin = new Thickness(0, 4, 0, 0);
+            editorPanel.Children.Add(nowLine);
+            var afterLine = Ui.Mono("После сохранения: …", 10.5, "Brush.Accent");
+            afterLine.TextWrapping = TextWrapping.Wrap;
+            afterLine.Margin = new Thickness(0, 1, 0, 0);
+            editorPanel.Children.Add(afterLine);
+
+            Grid.SetColumn(editorPanel, 1);
+            row.Children.Add(editorPanel);
+            _previewRows[def.Key] = (def, nowLine, afterLine);
 
             var desc = Ui.Text(def.Description, 12, "Brush.Muted", wrap: true);
-            desc.Margin = new Thickness(10, 0, 0, 0);
+            desc.Margin = new Thickness(0, 0, 0, 0);
             desc.VerticalAlignment = VerticalAlignment.Center;
             Grid.SetColumn(desc, 2);
             row.Children.Add(desc);
@@ -226,7 +244,7 @@ public class RustConfigPage : PageBase
                         VerticalAlignment = VerticalAlignment.Center
                     };
                     string Fmt(double v) => isFloat ? v.ToString("0.##", CultureInfo.InvariantCulture) : ((int)Math.Round(v)).ToString(CultureInfo.InvariantCulture);
-                    slider.ValueChanged += (_, _) => valText.Text = Fmt(slider.Value);
+                    slider.ValueChanged += (_, _) => { valText.Text = Fmt(slider.Value); UpdatePreview(def.Key); };
                     var sp = new StackPanel { Orientation = Orientation.Horizontal };
                     sp.Children.Add(slider);
                     valText.Margin = new Thickness(8, 0, 0, 0);
@@ -248,6 +266,7 @@ public class RustConfigPage : PageBase
             case CvarKind.Bool:
                 {
                     var sw = new ToggleSwitch { VerticalAlignment = VerticalAlignment.Center };
+                    sw.CheckedChanged += (_, _) => UpdatePreview(def.Key);
                     _getters[def.Key] = () => sw.IsChecked ? "True" : "False";
                     _setters[def.Key] = v => sw.IsChecked = ParseBool(v);
                     return sw;
@@ -259,6 +278,7 @@ public class RustConfigPage : PageBase
                     var cb = new ComboBox { Style = Ui.SysStyle("Input.Combo"), Width = 246 };
                     foreach (var l in labels) cb.Items.Add(l);
                     cb.SelectedIndex = 0;
+                    cb.SelectionChanged += (_, _) => UpdatePreview(def.Key);
                     _getters[def.Key] = () => cb.SelectedIndex >= 0 && cb.SelectedIndex < values.Count ? values[cb.SelectedIndex] : def.Default;
                     _setters[def.Key] = v =>
                     {
@@ -278,6 +298,7 @@ public class RustConfigPage : PageBase
             default:
                 {
                     var tb = Ui.Input("", def.Title, 130, mono: true);
+                    tb.TextChanged += (_, _) => UpdatePreview(def.Key);
                     _getters[def.Key] = () => tb.Text.Trim();
                     _setters[def.Key] = v => tb.Text = v;
                     return tb;
@@ -290,6 +311,42 @@ public class RustConfigPage : PageBase
         if (string.IsNullOrWhiteSpace(v)) return false;
         v = v.Trim();
         return v.Equals("true", StringComparison.OrdinalIgnoreCase) || v == "1" || v.Equals("on", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string FormatCvarValue(CvarDef def, string value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return "не задано";
+        value = value.Trim();
+        if (def.Kind == CvarKind.Choice)
+        {
+            int idx = Array.FindIndex(def.Options, o => string.Equals(o, value, StringComparison.OrdinalIgnoreCase));
+            if (idx >= 0 && def.OptionLabels.Length == def.Options.Length) return def.OptionLabels[idx];
+            return value;
+        }
+        if (def.Kind == CvarKind.Bool) return ParseBool(value) ? "True (включено)" : "False (выключено)";
+        return value;
+    }
+
+    private void UpdatePreview(string key)
+    {
+        if (!_previewRows.TryGetValue(key, out var entry)) return;
+        if (!_getters.TryGetValue(key, out var get)) return;
+        var def = entry.def;
+        string current = (get() ?? "").Trim();
+        string baseline = _baseline.TryGetValue(key, out var b) ? b : def.Default;
+        bool present = _baselinePresent.TryGetValue(key, out var p) && p;
+
+        string nowValue = present
+            ? FormatCvarValue(def, baseline)
+            : $"не задан (по умолчанию {FormatCvarValue(def, baseline)})";
+        entry.nowText.Text = "Сейчас в client.cfg: " + nowValue;
+
+        bool changed = !string.Equals(current, baseline, StringComparison.OrdinalIgnoreCase);
+        string afterValue = FormatCvarValue(def, current);
+        entry.afterText.Text = changed
+            ? "После сохранения: " + afterValue
+            : "После сохранения: без изменений (" + afterValue + ")";
+        entry.afterText.SetResourceReference(TextBlock.ForegroundProperty, changed ? "Brush.Accent" : "Brush.Muted");
     }
 
     private static double ParseDefault(CvarDef def)
@@ -466,9 +523,13 @@ public class RustConfigPage : PageBase
         foreach (var def in RustCvarCatalog.All)
         {
             if (!_setters.TryGetValue(def.Key, out var set)) continue;
-            string v = vals.TryGetValue(def.Key, out var cur) && !string.IsNullOrWhiteSpace(cur) ? cur : (defaults.TryGetValue(def.Key, out var d) ? d : def.Default);
+            bool present = vals.TryGetValue(def.Key, out var cur) && !string.IsNullOrWhiteSpace(cur);
+            string v = present ? cur : (defaults.TryGetValue(def.Key, out var d) ? d : def.Default);
+            _baseline[def.Key] = v;
+            _baselinePresent[def.Key] = present;
             set(v);
         }
+        foreach (var key in _previewRows.Keys.ToList()) UpdatePreview(key);
     }
 
     private void SaveCatalog()
